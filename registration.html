@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registration Form</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  padding: 24px;
+}
+.card {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 40px 36px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+h1 { font-size: 26px; color: #1a1a2e; margin-bottom: 6px; }
+.subtitle { color: #6b7280; font-size: 14px; margin-bottom: 28px; }
+.field { margin-bottom: 18px; }
+label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 10px;
+  font-size: 15px;
+  transition: border-color .2s, box-shadow .2s;
+  outline: none;
+}
+input:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102,126,234,0.15);
+}
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+button {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: transform .15s, opacity .15s;
+}
+button:hover { opacity: .92; transform: translateY(-1px); }
+.login { text-align: center; margin-top: 20px; font-size: 13px; color: #6b7280; }
+.login a { color: #667eea; text-decoration: none; font-weight: 600; }
+.login a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+  <form class="card">
+    <h1>Create Account</h1>
+    <p class="subtitle">Join us today — it only takes a minute.</p>
+    <div class="row">
+      <div class="field">
+        <label for="first">First name</label>
+        <input id="first" type="text" placeholder="Jane" required>
+      </div>
+      <div class="field">
+        <label for="last">Last name</label>
+        <input id="last" type="text" placeholder="Doe" required>
+      </div>
+    </div>
+    <div class="field">
+      <label for="email">Email address</label>
+      <input id="email" type="email" placeholder="jane@example.com" required>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="••••••••" required>
+    </div>
+    <div class="field">
+      <label for="confirm">Confirm password</label>
+      <input id="confirm" type="password" placeholder="••••••••" required>
+    </div>
+    <button type="submit">Create Account</button>
+    <p class="login">Already have an account? <a href="#">Sign in</a></p>
+  </form>
+</body>
+</html>
