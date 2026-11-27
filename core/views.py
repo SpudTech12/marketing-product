@@ -275,3 +275,31 @@ def track_view(request, ad_pk):
     perf.views += 1
     perf.save()
     return redirect('home')
+
+@login_required
+def pending_ads(request):
+    if request.user.role not in ('admin','ad_approver'):
+        return redirect('dashboard')
+    ads = Ad.objects.filter(status='pending')
+    return render(request, 'core/pending_ads.html', {'ads': ads})
+
+@login_required
+def approve_ad(request, pk):
+    if request.user.role not in ('admin','ad_approver'):
+        return redirect('dashboard')
+    ad = get_object_or_404(Ad, pk=pk)
+    ad.status = 'approved'
+    ad.approved_by = request.user
+    ad.save()
+    messages.success(request, 'Ad approved.')
+    return redirect('pending_ads')
+
+@login_required
+def reject_ad(request, pk):
+    if request.user.role not in ('admin','ad_approver'):
+        return redirect('dashboard')
+    ad = get_object_or_404(Ad, pk=pk)
+    ad.status = 'rejected'
+    ad.save()
+    messages.success(request, 'Ad rejected.')
+    return redirect('pending_ads')

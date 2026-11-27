@@ -30,5 +30,8 @@ urlpatterns = [
     path('leads/', views.lead_list, name='lead_list'),
     path('leads/<int:pk>/status/', views.lead_update_status, name='lead_update_status'),
 
-    path('admin/users/', views.admin_users, name='admin_users'),
+    path('users/', views.admin_users, name='admin_users'),
+path('ads/pending/', views.pending_ads, name='pending_ads'),
+    path('ads/<int:pk>/approve/', views.approve_ad, name='approve_ad'),
+    path('ads/<int:pk>/reject/', views.reject_ad, name='reject_ad'),
 ]

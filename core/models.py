@@ -9,6 +9,7 @@ class User(AbstractUser):
         ('admin', 'Admin'),
         ('advertiser', 'Advertiser/Seller'),
         ('customer', 'Customer'),
+        ('ad_approver', 'Ad Approver'),
     )
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='customer')
     phone = models.CharField(max_length=20, blank=True)
@@ -75,12 +76,19 @@ class Ad(models.Model):
         ('sign_up', 'Sign Up'),
         ('contact_us', 'Contact Us'),
     )
+    STATUS_CHOICES = (
+        ('pending', 'Pending Review'),
+        ('approved', 'Approved'),
+        ('rejected', 'Rejected'),
+    )
     campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE, related_name='ads')
     product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, blank=True, related_name='ads')
     media = models.FileField(upload_to='ads/', blank=True, null=True)
     ad_copy = models.TextField()
     destination_link = models.URLField(blank=True)
     cta_button = models.CharField(max_length=20, choices=CTA_CHOICES, default='learn_more')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    approved_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_ads')
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

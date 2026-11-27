@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Pending Ad Approvals</h1>
+<div class="space-y-4">
+{% for ad in ads %}
+  <div class="bg-white rounded shadow p-4 flex justify-between items-center">
+    <div>
+      <p class="font-semibold">Ad #{{ ad.id }} — {{ ad.campaign.name }}</p>
+      <p class="text-sm text-gray-600">{{ ad.ad_copy|truncatechars:80 }}</p>
+      <span class="text-xs px-2 py-1 rounded bg-amber-100 text-amber-700">Pending</span>
+    </div>
+    <div class="space-x-2">
+      <a href="{% url 'approve_ad' ad.pk %}" class="bg-green-600 text-white px-3 py-1 rounded">Approve</a>
+      <a href="{% url 'reject_ad' ad.pk %}" class="bg-red-600 text-white px-3 py-1 rounded">Reject</a>
+    </div>
+  </div>
+{% empty %}
+  <p class="text-gray-500">No pending ads.</p>
+{% endfor %}
+</div>
+{% endblock %}
