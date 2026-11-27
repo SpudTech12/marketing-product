@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Create Ad</h1>
+<form method="post" enctype="multipart/form-data" class="bg-white p-6 rounded shadow max-w-lg">
+{% csrf_token %}
+{{ form.as_p }}
+<button class="bg-indigo-600 text-white px-4 py-2 rounded">Save</button>
+</form>
+{% endblock %}

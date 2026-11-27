@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="bg-white p-6 rounded shadow">
+<h1 class="text-2xl font-bold">{{ campaign.name }}</h1>
+<p>Platform: {{ campaign.platform }} | Status: {{ campaign.status }}</p>
+<p>Budget: ${{ campaign.budget }} ({{ campaign.start_date }} to {{ campaign.end_date }})</p>
+<p>{{ campaign.target_audience }}</p>
+<a href="{% url 'ad_create' campaign.pk %}" class="bg-green-600 text-white px-4 py-2 rounded inline-block mt-2">Add Ad</a>
+<h2 class="text-xl font-bold mt-4">Ads</h2>
+<ul>
+{% for ad in campaign.ads.all %}
+<li class="border-b py-2">Ad #{{ ad.id }} - <a href="{% url 'ad_preview' ad.pk %}" class="text-blue-500">Preview</a></li>
+{% endfor %}
+</ul>
+</div>
+{% endblock %}

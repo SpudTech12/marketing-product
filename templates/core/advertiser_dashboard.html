@@ -1,0 +1,27 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">My Dashboard</h1>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+<div class="bg-white p-4 rounded shadow">Products: {{ products.count }}</div>
+<div class="bg-white p-4 rounded shadow">Campaigns: {{ campaigns.count }}</div>
+<div class="bg-white p-4 rounded shadow">Leads: {{ leads.count }}</div>
+<div class="bg-white p-4 rounded shadow">Views: {{ totals.views|default:0 }}</div>
+</div>
+<div class="bg-white p-4 rounded shadow mb-6">
+<canvas id="clickChart"></canvas>
+</div>
+<h2 class="text-xl font-bold mb-2">Top Ads</h2>
+<ul class="bg-white p-4 rounded shadow">
+{% for ad in top_ads %}<li>Ad #{{ ad.id }} - clicks: {{ ad.clicks }}</li>{% endfor %}
+</ul>
+<script>
+const ctx = document.getElementById('clickChart');
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: [{% for d in daily %}'{{ d.date }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+    datasets: [{ label: 'Clicks', data: [{% for d in daily %}{{ d.clicks }}{% if not forloop.last %},{% endif %}{% endfor %}], borderColor: 'rgb(79,70,229)', fill: false }]
+  }
+});
+</script>
+{% endblock %}
