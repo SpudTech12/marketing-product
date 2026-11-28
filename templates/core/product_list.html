@@ -17,8 +17,8 @@
 <div class="bg-white rounded shadow p-4">
   {% if p.image %}<img src="{{ p.image.url }}" class="w-full h-40 object-cover rounded mb-2">{% endif %}
   <h2 class="font-semibold">{{ p.name }}</h2>
-  <p class="text-indigo-600 font-bold">${{ p.price }}</p>
-  <a href="{% url 'product_detail' p.pk %}" class="text-sm text-blue-500">View</a>
+  <p class="text-indigo-600 font-bold">K{{ p.price }}</p>
+  <a href="{% url 'product_update' p.pk %}" class="text-sm text-blue-500">Edit</a>
 </div>
 {% endfor %}
 </div>

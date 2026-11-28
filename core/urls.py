@@ -15,7 +15,7 @@ urlpatterns = [
     path('products/create/', views.product_create, name='product_create'),
     path('products/<int:pk>/edit/', views.product_update, name='product_update'),
     path('products/<int:pk>/delete/', views.product_delete, name='product_delete'),
-    path('products/<int:pk>/interest/', views.express_interest, name='express_interest'),
+    path('products/<int:product_pk>/interest/', views.express_interest, name='express_interest'),
 
     path('campaigns/', views.campaign_list, name='campaign_list'),
     path('campaigns/create/', views.campaign_create, name='campaign_create'),
@@ -25,7 +25,7 @@ urlpatterns = [
     path('campaigns/<int:campaign_pk>/ads/create/', views.ad_create, name='ad_create'),
     path('ads/<int:pk>/preview/', views.ad_preview, name='ad_preview'),
     path('ads/<int:pk>/click/', views.track_click, name='track_click'),
-    path('ads/<int:pk>/view/', views.track_view, name='track_view'),
+    path('ads/<int:pk>/edit/', views.ad_update, name='ad_update'),
 
     path('leads/', views.lead_list, name='lead_list'),
     path('leads/<int:pk>/status/', views.lead_update_status, name='lead_update_status'),

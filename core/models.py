@@ -16,6 +16,7 @@ class User(AbstractUser):
     name = models.CharField(max_length=150, blank=True)
 
     def __str__(self):
+        """Handle __str__ operation."""
         return self.username
 
 
@@ -38,6 +39,7 @@ class Product(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
+        """Handle __str__ operation."""
         return self.name
 
 
@@ -66,6 +68,7 @@ class Campaign(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
+        """Handle __str__ operation."""
         return self.name
 
 
@@ -92,6 +95,7 @@ class Ad(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
+        """Handle __str__ operation."""
         return f"Ad #{self.id} - {self.campaign.name}"
 
 
@@ -107,6 +111,7 @@ class AdPerformance(models.Model):
         unique_together = ('ad', 'date')
 
     def __str__(self):
+        """Handle __str__ operation."""
         return f"{self.ad} - {self.date}"
 
 
@@ -127,4 +132,5 @@ class Lead(models.Model):
     timestamp = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
+        """Handle __str__ operation."""
         return f"{self.name} - {self.product}"

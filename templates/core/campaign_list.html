@@ -5,7 +5,7 @@
 <table class="w-full bg-white rounded shadow">
 <tr class="bg-gray-200"><th class="p-2">Name</th><th>Platform</th><th>Status</th><th>Budget</th><th></th></tr>
 {% for c in campaigns %}
-<tr><td class="p-2">{{ c.name }}</td><td>{{ c.platform }}</td><td>{{ c.status }}</td><td>${{ c.budget }}</td>
+<tr><td class="p-2">{{ c.name }}</td><td>{{ c.platform }}</td><td>{{ c.status }}</td><td>K{{ c.budget }}</td>
 <td><a href="{% url 'campaign_detail' c.pk %}" class="text-blue-500">View</a></td></tr>
 {% endfor %}
 </table>

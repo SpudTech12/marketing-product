@@ -2,7 +2,8 @@
 {% block content %}
 <div class="bg-white p-6 rounded shadow max-w-md mx-auto">
 {% if ad.media %}<img src="{{ ad.media.url }}" class="w-full mb-4 rounded">{% endif %}
-<p class="mb-4">{{ ad.ad_copy }}</p>
+<p class="mb-2 text-sm text-gray-600">Contact: {{ ad.campaign.advertiser.phone|default:"N/A" }}</p>
 <a href="{% url 'track_click' ad.pk %}" class="bg-indigo-600 text-white px-4 py-2 rounded">{{ ad.cta_button }}</a>
+<img src="{% url 'track_view' ad.pk %}" alt="" width="1" height="1" style="display:none">
 </div>
 {% endblock %}

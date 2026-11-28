@@ -11,11 +11,13 @@ from .forms import RegisterForm, ProfileForm, ProductForm, CampaignForm, AdForm,
 
 
 def home(request):
+    """Handle home operation."""
     products = Product.objects.all()[:8]
     return render(request, 'core/home.html', {'products': products})
 
 
 def register(request):
+    """Handle register operation."""
     if request.method == 'POST':
         form = RegisterForm(request.POST)
         if form.is_valid():
@@ -28,6 +30,7 @@ def register(request):
 
 
 def login_view(request):
+    """Handle login_view operation."""
     if request.method == 'POST':
         username = request.POST.get('username')
         password = request.POST.get('password')
@@ -40,12 +43,14 @@ def login_view(request):
 
 
 def logout_view(request):
+    """Handle logout_view operation."""
     logout(request)
     return redirect('home')
 
 
 @login_required
 def dashboard(request):
+    """Handle dashboard operation."""
     user = request.user
     if user.role == 'admin':
         ctx = {
@@ -77,6 +82,7 @@ def dashboard(request):
 
 @login_required
 def profile(request):
+    """Handle profile operation."""
     if request.method == 'POST':
         form = ProfileForm(request.POST, instance=request.user)
         if form.is_valid():
@@ -90,6 +96,7 @@ def profile(request):
 
 # Products
 def product_list(request):
+    """Handle product_list operation."""
     products = Product.objects.all()
     q = request.GET.get('q')
     cat = request.GET.get('category')
@@ -101,12 +108,14 @@ def product_list(request):
 
 
 def product_detail(request, pk):
+    """Handle product_detail operation."""
     product = get_object_or_404(Product, pk=pk)
     return render(request, 'core/product_detail.html', {'product': product})
 
 
 @login_required
 def product_create(request):
+    """Handle product_create operation."""
     if request.user.role != 'advertiser':
         return redirect('dashboard')
     if request.method == 'POST':
@@ -123,6 +132,7 @@ def product_create(request):
 
 @login_required
 def product_update(request, pk):
+    """Handle product_update operation."""
     product = get_object_or_404(Product, pk=pk, advertiser=request.user)
     if request.method == 'POST':
         form = ProductForm(request.POST, request.FILES, instance=product)
@@ -136,6 +146,7 @@ def product_update(request, pk):
 
 @login_required
 def product_delete(request, pk):
+    """Handle product_delete operation."""
     product = get_object_or_404(Product, pk=pk, advertiser=request.user)
     if request.method == 'POST':
         product.delete()
@@ -146,12 +157,14 @@ def product_delete(request, pk):
 # Campaigns
 @login_required
 def campaign_list(request):
+    """Handle campaign_list operation."""
     campaigns = Campaign.objects.filter(advertiser=request.user)
     return render(request, 'core/campaign_list.html', {'campaigns': campaigns})
 
 
 @login_required
 def campaign_create(request):
+    """Handle campaign_create operation."""
     if request.method == 'POST':
         form = CampaignForm(request.POST)
         if form.is_valid():
@@ -166,12 +179,14 @@ def campaign_create(request):
 
 @login_required
 def campaign_detail(request, pk):
+    """Handle campaign_detail operation."""
     campaign = get_object_or_404(Campaign, pk=pk, advertiser=request.user)
     return render(request, 'core/campaign_detail.html', {'campaign': campaign})
 
 
 @login_required
 def campaign_update(request, pk):
+    """Handle campaign_update operation."""
     campaign = get_object_or_404(Campaign, pk=pk, advertiser=request.user)
     if request.method == 'POST':
         form = CampaignForm(request.POST, instance=campaign)
@@ -185,6 +200,7 @@ def campaign_update(request, pk):
 
 @login_required
 def campaign_delete(request, pk):
+    """Handle campaign_delete operation."""
     campaign = get_object_or_404(Campaign, pk=pk, advertiser=request.user)
     if request.method == 'POST':
         campaign.delete()
@@ -195,6 +211,7 @@ def campaign_delete(request, pk):
 # Ads
 @login_required
 def ad_create(request, campaign_pk):
+    """Handle ad_create operation."""
     campaign = get_object_or_404(Campaign, pk=campaign_pk, advertiser=request.user)
     if request.method == 'POST':
         form = AdForm(request.POST, request.FILES)
@@ -210,6 +227,7 @@ def ad_create(request, campaign_pk):
 
 @login_required
 def ad_preview(request, pk):
+    """Handle ad_preview operation."""
     ad = get_object_or_404(Ad, pk=pk)
     return render(request, 'core/ad_preview.html', {'ad': ad})
 
@@ -217,12 +235,14 @@ def ad_preview(request, pk):
 # Leads
 @login_required
 def lead_list(request):
+    """Handle lead_list operation."""
     leads = Lead.objects.filter(advertiser=request.user)
     return render(request, 'core/lead_list.html', {'leads': leads})
 
 
 @login_required
 def lead_update_status(request, pk):
+    """Handle lead_update_status operation."""
     lead = get_object_or_404(Lead, pk=pk, advertiser=request.user)
     if request.method == 'POST':
         lead.status = request.POST.get('status', lead.status)
@@ -231,6 +251,7 @@ def lead_update_status(request, pk):
 
 
 def express_interest(request, product_pk):
+    """Handle express_interest operation."""
     product = get_object_or_404(Product, pk=product_pk)
     if request.method == 'POST':
         form = LeadForm(request.POST)
@@ -251,6 +272,7 @@ def express_interest(request, product_pk):
 # Admin
 @login_required
 def admin_users(request):
+    """Handle admin_users operation."""
     if request.user.role != 'admin':
         return redirect('dashboard')
     users = User.objects.all()
@@ -258,6 +280,7 @@ def admin_users(request):
 
 
 def track_click(request, ad_pk):
+    """Handle track_click operation."""
     ad = get_object_or_404(Ad, pk=ad_pk)
     today = timezone.now().date()
     perf, _ = AdPerformance.objects.get_or_create(ad=ad, date=today)
@@ -269,6 +292,7 @@ def track_click(request, ad_pk):
 
 
 def track_view(request, ad_pk):
+    """Handle track_view operation."""
     ad = get_object_or_404(Ad, pk=ad_pk)
     today = timezone.now().date()
     perf, _ = AdPerformance.objects.get_or_create(ad=ad, date=today)
@@ -278,6 +302,7 @@ def track_view(request, ad_pk):
 
 @login_required
 def pending_ads(request):
+    """Handle pending_ads operation."""
     if request.user.role not in ('admin','ad_approver'):
         return redirect('dashboard')
     ads = Ad.objects.filter(status='pending')
@@ -285,6 +310,7 @@ def pending_ads(request):
 
 @login_required
 def approve_ad(request, pk):
+    """Handle approve_ad operation."""
     if request.user.role not in ('admin','ad_approver'):
         return redirect('dashboard')
     ad = get_object_or_404(Ad, pk=pk)
@@ -296,6 +322,7 @@ def approve_ad(request, pk):
 
 @login_required
 def reject_ad(request, pk):
+    """Handle reject_ad operation."""
     if request.user.role not in ('admin','ad_approver'):
         return redirect('dashboard')
     ad = get_object_or_404(Ad, pk=pk)
@@ -303,3 +330,16 @@ def reject_ad(request, pk):
     ad.save()
     messages.success(request, 'Ad rejected.')
     return redirect('pending_ads')
+
+@login_required
+def ad_update(request, pk):
+    ad = get_object_or_404(Ad, pk=pk)
+    if request.method == 'POST':
+        form = AdForm(request.POST, request.FILES, instance=ad)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Ad updated.')
+            return redirect('campaign_detail', pk=ad.campaign.pk)
+    else:
+        form = AdForm(instance=ad)
+    return render(request, 'core/ad_form.html', {'form': form})

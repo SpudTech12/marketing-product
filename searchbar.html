@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search Bar</title>
+<link rel="stylesheet" href="searchbar.css">
+</head>
+<body>
+  <main class="hero">
+    <h1>Find what you need</h1>
+    <form class="search" role="search" aria-label="Site search" action="/search" method="get">
+      <label for="q" class="sr-only">Search</label>
+      <input id="q" name="q" type="search" placeholder="Search products, campaigns, ads..." autocomplete="off" aria-label="Search query">
+      <button type="submit" aria-label="Submit search">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </form>
+  </main>
+</body>
+</html>
