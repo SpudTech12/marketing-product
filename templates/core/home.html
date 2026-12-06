@@ -1,18 +1,165 @@
 {% extends "core/base.html" %}
 {% block content %}
-<h1 class="text-3xl font-bold mb-6">Welcome to Marketing system</h1>
-<form method="get" action="{% url 'product_list' %}" class="mb-6 flex max-w-xl mx-auto">
-  <input name="q" placeholder="Search products..." class="flex-1 border p-2 rounded-l">
-  <button class="bg-indigo-600 text-white px-4 py-2 rounded-r">Search</button>
-</form>
-<div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-{% for p in products %}
-<div class="bg-white rounded shadow p-4">
-  {% if p.image %}<img src="{{ p.image.url }}" class="w-full h-40 object-cover rounded mb-2">{% endif %}
-  <h2 class="font-semibold">{{ p.name }}</h2>
-  <p class="text-indigo-600 font-bold">K{{ p.price }}</p>
-  <a href="{% url 'product_detail' p.pk %}" class="text-sm text-blue-500">View</a>
+<!-- Hero Banner -->
+<section class="relative bg-gradient-to-br from-indigo-600 via-blue-600 to-indigo-800 text-white overflow-hidden mb-10 rounded-2xl shadow-xl">
+  <!-- Background illustration pattern -->
+  <div class="absolute inset-0 opacity-10 bg-[url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.4"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')]"></div>
+  
+  <!-- Floating decorative elements -->
+  <div class="absolute top-10 right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
+  <div class="absolute bottom-20 left-20 w-32 h-32 bg-indigo-400/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
+  <div class="absolute top-1/2 left-1/4 w-24 h-24 bg-blue-400/20 rounded-full blur-3xl animate-pulse delay-2000"></div>
+
+  <div class="relative max-w-6xl mx-auto px-6 py-20 md:py-32">
+    <div class="max-w-3xl">
+      <!-- Badge -->
+      <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-sm text-sm font-medium mb-6 animate-fade-in-up">
+        <svg class="w-4 h-4 mr-2 text-yellow-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+        Trusted by 500+ businesses
+      </span>
+
+      <!-- Main Heading -->
+      <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6 animate-slide-up">
+        Welcome to <span class="text-yellow-300">Marketing System</span>
+      </h1>
+
+      <!-- Subtitle -->
+      <p class="text-lg md:text-xl text-blue-100 leading-relaxed mb-8 max-w-2xl animate-slide-up delay-100">
+        Promote Your Products and Services. Reach More Customers. Grow Your Business.
+      </p>
+
+      <!-- CTA Buttons -->
+      <div class="flex flex-col sm:flex-row gap-4 animate-slide-up delay-200">
+        <a href="{% url 'product_list' %}" 
+           class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-indigo-600 bg-white rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-white/30">
+          Explore Advertisements
+          <svg class="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+          </svg>
+        </a>
+        <a href="{% url 'register' %}" 
+           class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl hover:bg-white/20 hover:-translate-y-1 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-white/30">
+          Advertise Your Business
+          <svg class="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="mt-12 grid grid-cols-2 md:grid-cols-4 gap-6 animate-fade-in delay-300">
+        <div class="text-center">
+          <div class="text-3xl md:text-4xl font-bold text-yellow-300">500+</div>
+          <div class="text-sm text-blue-200 mt-1">Active Advertisers</div>
+        </div>
+        <div class="text-center">
+          <div class="text-3xl md:text-4xl font-bold text-yellow-300">2.5K+</div>
+          <div class="text-sm text-blue-200 mt-1">Products Listed</div>
+        </div>
+        <div class="text-center">
+          <div class="text-3xl md:text-4xl font-bold text-yellow-300">10K+</div>
+          <div class="text-sm text-blue-200 mt-1">Monthly Visitors</div>
+        </div>
+        <div class="text-center">
+          <div class="text-3xl md:text-4xl font-bold text-yellow-300">98%</div>
+          <div class="text-sm text-blue-200 mt-1">Satisfaction Rate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Search & Products Section -->
+<div class="max-w-6xl mx-auto">
+  <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
+    <div>
+      <h2 class="text-2xl font-bold text-gray-900">Discover Advertisements</h2>
+      <p class="text-gray-600 mt-1">Browse products and services from verified businesses</p>
+    </div>
+    <form method="get" action="{% url 'product_list' %}" class="flex max-w-md w-full">
+      <input name="q" placeholder="Search products, services..." 
+             class="flex-1 px-4 py-3 border border-gray-300 rounded-l-xl text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
+             aria-label="Search products">
+      <button type="submit" 
+              class="px-6 py-3 bg-indigo-600 text-white font-semibold rounded-r-xl hover:bg-indigo-700 transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+        Search
+      </button>
+    </form>
+  </div>
+
+  <!-- Products Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    {% for p in products %}
+    <article class="group bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+      <div class="relative aspect-square bg-gray-50">
+        {% if p.image %}
+          <img src="{{ p.image.url }}" alt="{{ p.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+        {% else %}
+          <div class="w-full h-full flex items-center justify-center text-gray-400">
+            <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+          </div>
+        {% endif %}
+        <div class="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-full text-xs font-medium text-gray-700">
+          {{ p.get_category_display }}
+        </div>
+      </div>
+      <div class="p-5">
+        <h3 class="font-semibold text-gray-900 mb-1 line-clamp-1">{{ p.name }}</h3>
+        <p class="text-sm text-gray-500 mb-3 line-clamp-2">{{ p.description|truncatewords:15 }}</p>
+        <div class="flex items-center justify-between">
+          <span class="text-2xl font-bold text-indigo-600">K{{ p.price }}</span>
+          <a href="{% url 'product_detail' p.pk %}" 
+             class="text-sm font-medium text-indigo-600 hover:text-indigo-700 transition flex items-center gap-1">
+            View Details
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </article>
+    {% empty %}
+    <div class="col-span-full text-center py-16">
+      <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+      </svg>
+      <h3 class="text-lg font-medium text-gray-900 mb-2">No advertisements yet</h3>
+      <p class="text-gray-500 mb-6">Be the first to advertise your business!</p>
+      <a href="{% url 'register' %}" class="inline-flex items-center px-6 py-3 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-700 transition">
+        Get Started
+        <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
 </div>
-{% endfor %}
-</div>
+
+<style>
+  @keyframes fade-in-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .animate-fade-in-up { animation: fade-in-up 0.6s ease-out forwards; }
+  .animate-slide-up { animation: slide-up 0.7s ease-out forwards; opacity: 0; }
+  .animate-fade-in { animation: fade-in 0.5s ease-out forwards; opacity: 0; }
+  .delay-100 { animation-delay: 100ms; }
+  .delay-200 { animation-delay: 200ms; }
+  .delay-300 { animation-delay: 300ms; }
+  .delay-1000 { animation-delay: 1s; }
+  .delay-2000 { animation-delay: 2s; }
+  .line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+</style>
 {% endblock %}
