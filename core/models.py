@@ -29,6 +29,12 @@ class Product(models.Model):
         ('sports', 'Sports'),
         ('other', 'Other'),
     )
+    STATUS_CHOICES = (
+        ('draft', 'Draft'),
+        ('pending_review', 'Pending Review'),
+        ('active', 'Active'),
+        ('rejected', 'Rejected'),
+    )
     advertiser = models.ForeignKey(User, on_delete=models.CASCADE, related_name='products')
     name = models.CharField(max_length=200)
     description = models.TextField()
@@ -36,6 +42,10 @@ class Product(models.Model):
     category = models.CharField(max_length=50, choices=CATEGORY_CHOICES, default='other')
     image = models.ImageField(upload_to='products/', blank=True, null=True)
     stock = models.PositiveIntegerField(default=0)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending_review')
+    approved_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_products')
+    approved_at = models.DateTimeField(null=True, blank=True)
+    rejection_reason = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

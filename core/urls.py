@@ -34,4 +34,7 @@ urlpatterns = [
 path('ads/pending/', views.pending_ads, name='pending_ads'),
     path('ads/<int:pk>/approve/', views.approve_ad, name='approve_ad'),
     path('ads/<int:pk>/reject/', views.reject_ad, name='reject_ad'),
+path('products/pending/', views.pending_products, name='pending_products'),
+    path('products/<int:pk>/approve/', views.approve_product, name='approve_product'),
+    path('products/<int:pk>/reject/', views.reject_product, name='reject_product'),
 ]

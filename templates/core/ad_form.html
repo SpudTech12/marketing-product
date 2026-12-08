@@ -1,9 +1,86 @@
 {% extends "core/base.html" %}
 {% block content %}
-<h1 class="text-2xl font-bold mb-4">Create Ad</h1>
-<form method="post" enctype="multipart/form-data" class="bg-white p-6 rounded shadow max-w-lg">
-{% csrf_token %}
-{{ form.as_p }}
-<button class="bg-indigo-600 text-white px-4 py-2 rounded">Save</button>
-</form>
+<div class="max-w-2xl mx-auto">
+  <div class="bg-white rounded-2xl shadow p-6">
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">
+      {% if form.instance.pk %}Edit Advertisement{% else %}Create Advertisement{% endif %}
+    </h1>
+
+    <form method="post" enctype="multipart/form-data" class="space-y-6">
+      {% csrf_token %}
+      
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.product.label }}</label>
+        {{ form.product }}
+        {% if form.product.errors %}<p class="text-red-600 text-sm mt-1">{{ form.product.errors }}</p>{% endif %}
+        <p class="text-sm text-gray-500 mt-1">Select the product this ad promotes</p>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.media.label }}</label>
+        {{ form.media }}
+        {% if form.media.errors %}<p class="text-red-600 text-sm mt-1">{{ form.media.errors }}</p>{% endif %}
+        <p class="text-sm text-gray-500 mt-1">{{ form.media.help_text }}</p>
+        
+        {% if form.instance.media %}
+          <div class="mt-3 p-3 bg-gray-50 rounded-lg">
+            <p class="text-sm font-medium text-gray-700 mb-2">Current Image:</p>
+            <img src="{{ form.instance.media.url }}" alt="Current ad image" 
+                 class="ad-image max-w-full h-48 object-contain rounded border">
+          </div>
+        {% endif %}
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.ad_copy.label }}</label>
+        {{ form.ad_copy }}
+        {% if form.ad_copy.errors %}<p class="text-red-600 text-sm mt-1">{{ form.ad_copy.errors }}</p>{% endif %}
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.destination_link.label }}</label>
+        {{ form.destination_link }}
+        {% if form.destination_link.errors %}<p class="text-red-600 text-sm mt-1">{{ form.destination_link.errors }}</p>{% endif %}
+        <p class="text-sm text-gray-500 mt-1">Optional: URL to redirect when ad is clicked</p>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.cta_button.label }}</label>
+        {{ form.cta_button }}
+        {% if form.cta_button.errors %}<p class="text-red-600 text-sm mt-1">{{ form.cta_button.errors }}</p>{% endif %}
+      </div>
+
+      <div class="flex justify-end gap-3 pt-4 border-t">
+        <a href="{% url 'campaign_detail' form.instance.campaign.pk if form.instance.pk else 'campaign_list' %}" 
+           class="px-6 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</a>
+        <button type="submit" class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium">
+          {% if form.instance.pk %}Save Changes{% else %}Create Ad{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  .ad-image {
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+  }
+  input[type="text"], input[type="url"], textarea, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  input[type="text"]:focus, input[type="url"]:focus, textarea:focus, select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+  }
+  input[type="file"] {
+    padding: 8px;
+  }
+</style>
 {% endblock %}

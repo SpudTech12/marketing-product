@@ -8,5 +8,5 @@
 <div class="bg-white p-4 rounded shadow">Leads: {{ total_leads }}</div>
 </div>
 <a href="{% url 'admin_users' %}" class="mt-4 inline-block text-blue-500">Manage Users</a>
-{% if user.role in 'admin,ad_approver' %}<a href="{% url 'pending_ads' %}" class="mt-4 ml-4 inline-block text-blue-500">Pending Ads</a>{% endif %}
+{% if user.role in 'admin,ad_approver' %}<a href="{% url 'pending_products' %}" class="mt-4 ml-4 inline-block text-blue-500">Pending Products</a>{% endif %}
 {% endblock %}

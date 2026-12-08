@@ -12,7 +12,7 @@ from .forms import RegisterForm, ProfileForm, ProductForm, CampaignForm, AdForm,
 
 def home(request):
     """Handle home operation."""
-    products = Product.objects.all()[:8]
+    products = Product.objects.filter(status='active')[:8]
     return render(request, 'core/home.html', {'products': products})
 
 
@@ -97,7 +97,7 @@ def profile(request):
 # Products
 def product_list(request):
     """Handle product_list operation."""
-    products = Product.objects.all()
+    products = Product.objects.filter(status='active')
     q = request.GET.get('q')
     cat = request.GET.get('category')
     if q:
@@ -110,6 +110,9 @@ def product_list(request):
 def product_detail(request, pk):
     """Handle product_detail operation."""
     product = get_object_or_404(Product, pk=pk)
+    if product.status != 'active' and product.advertiser != request.user and request.user.role not in ('admin', 'ad_approver'):
+        messages.error(request, 'This product is not available.')
+        return redirect('product_list')
     return render(request, 'core/product_detail.html', {'product': product})
 
 
@@ -123,7 +126,9 @@ def product_create(request):
         if form.is_valid():
             p = form.save(commit=False)
             p.advertiser = request.user
+            p.status = 'pending_review'
             p.save()
+            messages.success(request, 'Product submitted for review. It will be visible once approved.')
             return redirect('product_list')
     else:
         form = ProductForm()
@@ -137,11 +142,16 @@ def product_update(request, pk):
     if request.method == 'POST':
         form = ProductForm(request.POST, request.FILES, instance=product)
         if form.is_valid():
-            form.save()
+            p = form.save(commit=False)
+            if p.status == 'rejected':
+                p.status = 'pending_review'
+                p.rejection_reason = ''
+            p.save()
+            messages.success(request, 'Product updated and submitted for review.')
             return redirect('product_list')
     else:
         form = ProductForm(instance=product)
-    return render(request, 'core/product_form.html', {'form': form})
+    return render(request, 'core/product_form.html', {'form': form, 'product': product})
 
 
 @login_required
@@ -343,3 +353,73 @@ def ad_update(request, pk):
     else:
         form = AdForm(instance=ad)
     return render(request, 'core/ad_form.html', {'form': form})
+
+@login_required
+def pending_products(request):
+    """Handle pending_products operation."""
+    if request.user.role not in ('admin','ad_approver'):
+        return redirect('dashboard')
+    products = Product.objects.filter(status='pending_review').select_related('advertiser')
+    return render(request, 'core/pending_products.html', {'products': products})
+
+@login_required
+def approve_product(request, pk):
+    """Handle approve_product operation."""
+    if request.user.role not in ('admin','ad_approver'):
+        return redirect('dashboard')
+    product = get_object_or_404(Product, pk=pk)
+    product.status = 'active'
+    product.approved_by = request.user
+    product.approved_at = timezone.now()
+    product.save()
+    messages.success(request, 'Product approved.')
+    return redirect('pending_products')
+
+@login_required
+def reject_product(request, pk):
+    """Handle reject_product operation."""
+    if request.user.role not in ('admin','ad_approver'):
+        return redirect('dashboard')
+    product = get_object_or_404(Product, pk=pk)
+    if request.method == 'POST':
+        product.status = 'rejected'
+        product.rejection_reason = request.POST.get('rejection_reason', '')
+        product.save()
+        messages.success(request, 'Product rejected.')
+        return redirect('pending_products')
+    return render(request, 'core/reject_product.html', {'product': product})
+
+@login_required
+def pending_products(request):
+    """Handle pending_products operation."""
+    if request.user.role not in ('admin','ad_approver'):
+        return redirect('dashboard')
+    products = Product.objects.filter(status='pending_review').select_related('advertiser')
+    return render(request, 'core/pending_products.html', {'products': products})
+
+@login_required
+def approve_product(request, pk):
+    """Handle approve_product operation."""
+    if request.user.role not in ('admin','ad_approver'):
+        return redirect('dashboard')
+    product = get_object_or_404(Product, pk=pk)
+    product.status = 'active'
+    product.approved_by = request.user
+    product.approved_at = timezone.now()
+    product.save()
+    messages.success(request, 'Product approved.')
+    return redirect('pending_products')
+
+@login_required
+def reject_product(request, pk):
+    """Handle reject_product operation."""
+    if request.user.role not in ('admin','ad_approver'):
+        return redirect('dashboard')
+    product = get_object_or_404(Product, pk=pk)
+    if request.method == 'POST':
+        product.status = 'rejected'
+        product.rejection_reason = request.POST.get('rejection_reason', '')
+        product.save()
+        messages.success(request, 'Product rejected.')
+        return redirect('pending_products')
+    return render(request, 'core/reject_product.html', {'product': product})

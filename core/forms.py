@@ -1,7 +1,47 @@
 # Forms for user registration, profile, and core entities
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
+from django.core.exceptions import ValidationError
+from PIL import Image
 from .models import User, Product, Campaign, Ad, Lead
+
+
+def validate_image_file(value):
+    """Validate uploaded image files for quality and format."""
+    if not value:
+        return
+    
+    # Check file size (max 5MB)
+    if value.size > 5 * 1024 * 1024:
+        raise ValidationError('Image file size must be under 5MB.')
+    
+    # Check file extension
+    valid_extensions = ['.jpg', '.jpeg', '.png', '.webp']
+    import os
+    ext = os.path.splitext(value.name)[1].lower()
+    if ext not in valid_extensions:
+        raise ValidationError('Unsupported file format. Use JPG, PNG, or WebP.')
+    
+    # Validate image can be opened and check dimensions
+    try:
+        img = Image.open(value)
+        img.verify()  # Verify it's a valid image
+        value.seek(0)  # Reset file pointer after verify
+        img = Image.open(value)
+        width, height = img.size
+        
+        # Minimum dimensions for quality
+        if width < 300 or height < 300:
+            raise ValidationError('Image dimensions must be at least 300x300 pixels for quality display.')
+        
+        # Maximum dimensions (prevent extremely large files)
+        if width > 4000 or height > 4000:
+            raise ValidationError('Image dimensions must not exceed 4000x4000 pixels.')
+            
+    except Exception as e:
+        if 'Image dimensions' in str(e) or 'Image file size' in str(e) or 'Unsupported file format' in str(e):
+            raise
+        raise ValidationError('Invalid or corrupted image file.')
 
 
 # Registration form with role selection
@@ -25,9 +65,26 @@ class ProfileForm(forms.ModelForm):
 
 # Product CRUD form
 class ProductForm(forms.ModelForm):
+    image = forms.ImageField(
+        required=False,
+        validators=[validate_image_file],
+        widget=forms.ClearableFileInput(attrs={
+            'accept': 'image/jpeg,image/png,image/webp',
+            'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'
+        }),
+        help_text='Upload a high-quality product image (JPG, PNG, WebP). Minimum 300x300px, max 5MB.'
+    )
+
     class Meta:
         model = Product
         fields = ('name', 'description', 'price', 'category', 'image', 'stock')
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'}),
+            'description': forms.Textarea(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500', 'rows': 4}),
+            'price': forms.NumberInput(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500', 'step': '0.01', 'min': '0'}),
+            'category': forms.Select(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'}),
+            'stock': forms.NumberInput(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500', 'min': '0'}),
+        }
 
 
 # Campaign creation/edit form
@@ -36,16 +93,37 @@ class CampaignForm(forms.ModelForm):
         model = Campaign
         fields = ('name', 'budget', 'start_date', 'end_date', 'target_audience', 'platform', 'status')
         widgets = {
-            'start_date': forms.DateInput(attrs={'type': 'date'}),
-            'end_date': forms.DateInput(attrs={'type': 'date'}),
+            'start_date': forms.DateInput(attrs={'type': 'date', 'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'}),
+            'end_date': forms.DateInput(attrs={'type': 'date', 'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'}),
+            'name': forms.TextInput(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'}),
+            'budget': forms.NumberInput(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500', 'step': '0.01', 'min': '0'}),
+            'target_audience': forms.Textarea(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500', 'rows': 3}),
+            'platform': forms.Select(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'}),
+            'status': forms.Select(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'}),
         }
 
 
 # Ad creative form
 class AdForm(forms.ModelForm):
+    media = forms.FileField(
+        required=False,
+        validators=[validate_image_file],
+        widget=forms.ClearableFileInput(attrs={
+            'accept': 'image/jpeg,image/png,image/webp',
+            'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'
+        }),
+        help_text='Upload ad creative image (JPG, PNG, WebP). Minimum 300x300px, max 5MB.'
+    )
+
     class Meta:
         model = Ad
         fields = ('product', 'media', 'ad_copy', 'destination_link', 'cta_button')
+        widgets = {
+            'product': forms.Select(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'}),
+            'ad_copy': forms.Textarea(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500', 'rows': 4}),
+            'destination_link': forms.URLInput(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'}),
+            'cta_button': forms.Select(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'}),
+        }
 
 
 # Lead capture form
@@ -53,3 +131,8 @@ class LeadForm(forms.ModelForm):
     class Meta:
         model = Lead
         fields = ('name', 'phone', 'email')
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'}),
+            'phone': forms.TextInput(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'}),
+            'email': forms.EmailInput(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'}),
+        }
