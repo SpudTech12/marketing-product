@@ -28,7 +28,8 @@
         <span class="text-sm text-gray-500">{{ product.get_category_display }}</span>
       </div>
 
-      <h1 class="text-3xl font-bold text-gray-900 mb-3">{{ product.name }}</h1>
+      <h1 class="text-3xl font-bold text-gray-900 mb-1">{{ product.name }}</h1>
+      <p class="text-sm text-gray-500 mb-3">By {{ product.advertiser.get_full_name|default:product.advertiser.username }}</p>
 
       {% if product.status == 'rejected' %}
         <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
@@ -84,7 +85,7 @@
         </a>
       {% endif %}
 
-      {% if product.advertiser == request.user or request.user.role in 'admin,ad_approver' %}
+      {% if product.advertiser == request.user %}
         <div class="mt-4 pt-4 border-t flex gap-3">
           <a href="{% url 'product_update' product.pk %}" 
              class="flex-1 inline-flex items-center justify-center px-4 py-2 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 transition">
