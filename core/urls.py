@@ -4,6 +4,7 @@ from . import views
 
 urlpatterns = [
     path('', views.home, name='home'),
+    path('how-it-works/', views.how_it_works, name='how_it_works'),
     path('register/', views.register, name='register'),
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
@@ -25,6 +26,7 @@ urlpatterns = [
     path('campaigns/<int:campaign_pk>/ads/create/', views.ad_create, name='ad_create'),
     path('ads/<int:pk>/preview/', views.ad_preview, name='ad_preview'),
     path('ads/<int:pk>/click/', views.track_click, name='track_click'),
+    path('ads/<int:ad_pk>/view/', views.track_view, name='track_view'),
     path('ads/<int:pk>/edit/', views.ad_update, name='ad_update'),
 
     path('leads/', views.lead_list, name='lead_list'),

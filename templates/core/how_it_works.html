@@ -1,0 +1,172 @@
+{% extends "core/base.html" %}
+{% block content %}
+<!-- Hero -->
+<section class="relative bg-gradient-to-br from-indigo-700 via-blue-700 to-indigo-900 text-white rounded-2xl shadow-xl p-8 md:p-14 mb-10 overflow-hidden">
+  <div class="absolute inset-0 opacity-10 bg-[url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.4"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')]"></div>
+  <div class="absolute top-8 right-12 w-40 h-40 bg-white/10 rounded-full blur-3xl"></div>
+  <div class="absolute bottom-10 left-1/4 w-28 h-28 bg-blue-400/20 rounded-full blur-3xl"></div>
+
+  <div class="relative max-w-3xl">
+    <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm text-xs font-medium mb-4">
+      How It Works
+    </span>
+    <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold leading-tight mb-4">
+      From product listing to <span class="text-yellow-300">performance</span> in four steps
+    </h1>
+    <p class="text-base md:text-lg text-blue-100 leading-relaxed mb-6 max-w-2xl">
+      Marketing System connects advertisers, customers, and approvals in one workflow.
+      List what you sell, launch a campaign, publish a creative, and track every lead and click.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-3">
+      <a href="{% url 'product_list' %}"
+         class="inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-indigo-700 bg-white rounded-xl shadow-lg hover:bg-gray-50 hover:-translate-y-0.5 transition-all duration-300">
+        Browse Products
+        <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+        </svg>
+      </a>
+      <a href="{% url 'register' %}"
+         class="inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-white bg-white/10 border border-white/20 rounded-xl hover:bg-white/20 hover:-translate-y-0.5 transition-all duration-300">
+        Get Started
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Steps -->
+<div class="max-w-6xl mx-auto mb-12">
+  <div class="text-center mb-8">
+    <h2 class="text-2xl md:text-3xl font-bold text-gray-900">A simple workflow</h2>
+    <p class="text-gray-600 mt-2">Everything you need to promote products and grow your audience.</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-lg transition-shadow">
+      <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl font-bold mb-4">1</div>
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">Register and choose a role</h3>
+      <p class="text-sm text-gray-600">
+        Sign up as an advertiser to list products and run campaigns, or as a customer to browse and express interest.
+      </p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-lg transition-shadow">
+      <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl font-bold mb-4">2</div>
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">List products and build campaigns</h3>
+      <p class="text-sm text-gray-600">
+        Add products with images, pricing, and stock. Create campaigns with a budget, dates, platform, and target audience.
+      </p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-lg transition-shadow">
+      <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl font-bold mb-4">3</div>
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">Publish ads for approval</h3>
+      <p class="text-sm text-gray-600">
+        Attach creative media and copy to a campaign. Ads enter pending review and are approved before they go live.
+      </p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-lg transition-shadow">
+      <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl font-bold mb-4">4</div>
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">Capture leads and track results</h3>
+      <p class="text-sm text-gray-600">
+        Customers express interest, advertisers update lead status, and dashboards show views, clicks, and performance.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Roles -->
+<div class="max-w-6xl mx-auto mb-12">
+  <div class="text-center mb-8">
+    <h2 class="text-2xl md:text-3xl font-bold text-gray-900">Who uses the system</h2>
+    <p class="text-gray-600 mt-2">Role-based access keeps every workflow clear and secure.</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 115.656 0A4 4 0 0112 4.354zm0 0v2m0 0a4 4 0 00-4 4v1m4-4a4 4 0 014 4v1m-8 4h8m-4 4v2m0-2a4 4 0 01-4 4H5a4 4 0 01-4-4V9a4 4 0 014-4h12a4 4 0 014 4v7a4 4 0 01-4 4h-3"></path>
+          </svg>
+        </div>
+        <h3 class="text-lg font-semibold text-gray-900">Admin</h3>
+      </div>
+      <p class="text-sm text-gray-600">
+        Oversees users, approves products and ads, and reviews system-wide metrics from the admin dashboard.
+      </p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.18 23.18 0 0112 15c-3.18 0-6.19-.74-8.85-2.045M15 9.363A3 3 0 0012 6a3 3 0 00-3 3.363m9.9 8.236A9 9 0 1112 5c-2.79 0-5.34.66-7.63 1.82M15 9.363V5.75A2.25 2.25 0 0012.75 3.5h-1.5A2.25 2.25 0 009 5.75v3.613"></path>
+          </svg>
+        </div>
+        <h3 class="text-lg font-semibold text-gray-900">Advertiser / Seller</h3>
+      </div>
+      <p class="text-sm text-gray-600">
+        Manages products, campaigns, and ads, and reviews the leads generated by their campaigns.
+      </p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9zm5 4h4"></path>
+          </svg>
+        </div>
+        <h3 class="text-lg font-semibold text-gray-900">Customer</h3>
+      </div>
+      <p class="text-sm text-gray-600">
+        Browses active products, views details, and submits an interest form so the advertiser can follow up.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Approvals -->
+<div class="max-w-6xl mx-auto mb-12">
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8">
+    <h2 class="text-xl md:text-2xl font-bold text-gray-900 mb-3">Built for approvals</h2>
+    <p class="text-gray-600 mb-4">
+      Products and advertisements are reviewed before they are published. Approvers and admins can approve or reject
+      submissions from the pending lists, keeping the catalog and ad inventory clean.
+    </p>
+    {% if user.role == 'admin' or user.role == 'ad_approver' %}
+    <div class="flex flex-wrap gap-3">
+      <a href="{% url 'pending_products' %}"
+         class="px-5 py-2.5 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition">
+        View Pending Products
+      </a>
+      <a href="{% url 'pending_ads' %}"
+         class="px-5 py-2.5 bg-white text-indigo-700 font-semibold rounded-lg border border-indigo-200 hover:bg-indigo-50 transition">
+        View Pending Ads
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- CTA -->
+<section class="max-w-6xl mx-auto mb-8">
+  <div class="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-8 md:p-10 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+    <div>
+      <h2 class="text-2xl md:text-3xl font-bold mb-2">Ready to reach more customers?</h2>
+      <p class="text-blue-100">Create an account, list your products, and start your first campaign today.</p>
+    </div>
+    <div class="flex gap-3">
+      <a href="{% url 'register' %}"
+         class="px-6 py-3 bg-white text-indigo-700 font-semibold rounded-xl hover:bg-gray-50 transition">
+        Create Account
+      </a>
+      <a href="{% url 'login' %}"
+         class="px-6 py-3 bg-white/10 text-white font-semibold rounded-xl border border-white/20 hover:bg-white/20 transition">
+        Login
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

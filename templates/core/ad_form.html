@@ -51,8 +51,13 @@
       </div>
 
       <div class="flex justify-end gap-3 pt-4 border-t">
-        <a href="{% url 'campaign_detail' form.instance.campaign.pk if form.instance.pk else 'campaign_list' %}" 
-           class="px-6 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</a>
+        {% if form.instance.pk %}
+          <a href="{% url 'campaign_detail' form.instance.campaign.pk %}"
+             class="px-6 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</a>
+        {% else %}
+          <a href="{% url 'campaign_list' %}"
+             class="px-6 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</a>
+        {% endif %}
         <button type="submit" class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium">
           {% if form.instance.pk %}Save Changes{% else %}Create Ad{% endif %}
         </button>

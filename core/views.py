@@ -16,6 +16,11 @@ def home(request):
     return render(request, 'core/home.html', {'products': products})
 
 
+def how_it_works(request):
+    """Display the How It Works page explaining the system's functionality."""
+    return render(request, 'core/how_it_works.html')
+
+
 def register(request):
     """Handle register operation."""
     if request.method == 'POST':
@@ -175,6 +180,8 @@ def campaign_list(request):
 @login_required
 def campaign_create(request):
     """Handle campaign_create operation."""
+    if request.user.role not in ('advertiser', 'admin'):
+        return redirect('dashboard')
     if request.method == 'POST':
         form = CampaignForm(request.POST)
         if form.is_valid():
@@ -239,6 +246,9 @@ def ad_create(request, campaign_pk):
 def ad_preview(request, pk):
     """Handle ad_preview operation."""
     ad = get_object_or_404(Ad, pk=pk)
+    if request.user.role not in ('admin', 'ad_approver') and ad.campaign.advertiser != request.user:
+        messages.error(request, 'You do not have permission to view this ad.')
+        return redirect('dashboard')
     return render(request, 'core/ad_preview.html', {'ad': ad})
 
 
@@ -344,6 +354,9 @@ def reject_ad(request, pk):
 @login_required
 def ad_update(request, pk):
     ad = get_object_or_404(Ad, pk=pk)
+    if request.user.role not in ('admin', 'ad_approver') and ad.campaign.advertiser != request.user:
+        messages.error(request, 'You do not have permission to update this ad.')
+        return redirect('dashboard')
     if request.method == 'POST':
         form = AdForm(request.POST, request.FILES, instance=ad)
         if form.is_valid():
@@ -353,41 +366,6 @@ def ad_update(request, pk):
     else:
         form = AdForm(instance=ad)
     return render(request, 'core/ad_form.html', {'form': form})
-
-@login_required
-def pending_products(request):
-    """Handle pending_products operation."""
-    if request.user.role not in ('admin','ad_approver'):
-        return redirect('dashboard')
-    products = Product.objects.filter(status='pending_review').select_related('advertiser')
-    return render(request, 'core/pending_products.html', {'products': products})
-
-@login_required
-def approve_product(request, pk):
-    """Handle approve_product operation."""
-    if request.user.role not in ('admin','ad_approver'):
-        return redirect('dashboard')
-    product = get_object_or_404(Product, pk=pk)
-    product.status = 'active'
-    product.approved_by = request.user
-    product.approved_at = timezone.now()
-    product.save()
-    messages.success(request, 'Product approved.')
-    return redirect('pending_products')
-
-@login_required
-def reject_product(request, pk):
-    """Handle reject_product operation."""
-    if request.user.role not in ('admin','ad_approver'):
-        return redirect('dashboard')
-    product = get_object_or_404(Product, pk=pk)
-    if request.method == 'POST':
-        product.status = 'rejected'
-        product.rejection_reason = request.POST.get('rejection_reason', '')
-        product.save()
-        messages.success(request, 'Product rejected.')
-        return redirect('pending_products')
-    return render(request, 'core/reject_product.html', {'product': product})
 
 @login_required
 def pending_products(request):
