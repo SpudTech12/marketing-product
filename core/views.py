@@ -3,11 +3,11 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db.models import Sum, Count
+from django.db.models import Sum, Count, Avg
 from django.utils import timezone
 from datetime import timedelta
-from .models import User, Product, Campaign, Ad, AdPerformance, Lead
-from .forms import RegisterForm, ProfileForm, ProductForm, CampaignForm, AdForm, LeadForm
+from .models import User, Product, Campaign, Ad, AdPerformance, Lead, Review
+from .forms import RegisterForm, ProfileForm, ProductForm, CampaignForm, AdForm, LeadForm, ReviewForm
 
 
 def home(request):
@@ -58,11 +58,18 @@ def dashboard(request):
     """Handle dashboard operation."""
     user = request.user
     if user.role == 'admin':
+        from django.db.models import Avg
+        total_reviews = Review.objects.count()
+        avg_rating = Review.objects.filter(status='approved').aggregate(avg=Avg('rating'))['avg']
+        pending_reviews = Review.objects.filter(status='pending').count()
         ctx = {
             'total_users': User.objects.count(),
             'total_products': Product.objects.count(),
             'total_campaigns': Campaign.objects.count(),
             'total_leads': Lead.objects.count(),
+            'total_reviews': total_reviews,
+            'avg_rating': round(avg_rating, 1) if avg_rating else 0,
+            'pending_reviews': pending_reviews,
         }
         return render(request, 'core/admin_dashboard.html', ctx)
     if user.role == 'advertiser':
@@ -76,13 +83,18 @@ def dashboard(request):
         daily = performances.values('date').annotate(clicks=Sum('clicks')).order_by('date')[:14]
         top_ads = Ad.objects.filter(campaign__advertiser=user).annotate(
             clicks=Sum('performances__clicks')).order_by('-clicks')[:5]
+        user_review = Review.objects.filter(user=user).first()
+        approved_reviews = Review.objects.filter(status='approved')[:5]
         ctx = {
             'products': products, 'campaigns': campaigns, 'leads': leads,
             'totals': totals, 'daily': list(daily), 'top_ads': top_ads,
+            'user_review': user_review, 'approved_reviews': approved_reviews,
         }
         return render(request, 'core/advertiser_dashboard.html', ctx)
     products = Product.objects.all()
-    return render(request, 'core/customer_dashboard.html', {'products': products})
+    user_review = Review.objects.filter(user=user).first()
+    approved_reviews = Review.objects.filter(status='approved')[:5]
+    return render(request, 'core/customer_dashboard.html', {'products': products, 'user_review': user_review, 'approved_reviews': approved_reviews})
 
 
 @login_required
@@ -401,3 +413,132 @@ def reject_product(request, pk):
         messages.success(request, 'Product rejected.')
         return redirect('pending_products')
     return render(request, 'core/reject_product.html', {'product': product})
+
+
+# Reviews
+@login_required
+def review_submit(request):
+    """Submit or update the logged-in user's review."""
+    existing = Review.objects.filter(user=request.user).first()
+    if request.method == 'POST':
+        form = ReviewForm(request.POST, instance=existing)
+        if form.is_valid():
+            review = form.save(commit=False)
+            review.user = request.user
+            if existing is None:
+                review.status = 'pending'
+            review.save()
+            messages.success(request, 'Thank you! Your review has been submitted for review.')
+            return redirect('review_list')
+    else:
+        form = ReviewForm(instance=existing)
+    return render(request, 'core/review_form.html', {'form': form, 'existing': existing})
+
+
+@login_required
+def review_edit(request, pk):
+    """Edit the logged-in user's own review."""
+    review = get_object_or_404(Review, pk=pk, user=request.user)
+    if request.method == 'POST':
+        form = ReviewForm(request.POST, instance=review)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Your review has been updated.')
+            return redirect('review_list')
+    else:
+        form = ReviewForm(instance=review)
+    return render(request, 'core/review_form.html', {'form': form, 'review': review})
+
+
+@login_required
+def review_delete(request, pk):
+    """Delete the logged-in user's own review."""
+    review = get_object_or_404(Review, pk=pk, user=request.user)
+    if request.method == 'POST':
+        review.delete()
+        messages.success(request, 'Your review has been deleted.')
+        return redirect('review_list')
+    return render(request, 'core/review_confirm_delete.html', {'review': review})
+
+
+def review_list(request):
+    """Display approved reviews and the submission form."""
+    user_review = None
+    if request.user.is_authenticated:
+        user_review = Review.objects.filter(user=request.user).first()
+    reviews = Review.objects.filter(status='approved').select_related('user')
+    return render(request, 'core/review_list.html', {
+        'reviews': reviews,
+        'user_review': user_review,
+        'total_reviews': reviews.count(),
+        'avg_rating': round(
+            reviews.aggregate(Avg('rating'))['rating__avg'] or 0, 1
+        ) if reviews else 0,
+    })
+
+
+@login_required
+def admin_reviews(request):
+    """Admin view to manage all reviews."""
+    if request.user.role not in ('admin', 'ad_approver'):
+        return redirect('dashboard')
+    reviews = Review.objects.all().select_related('user')
+    role_filter = request.GET.get('role')
+    status_filter = request.GET.get('status')
+    if role_filter:
+        reviews = reviews.filter(user__role=role_filter)
+    if status_filter:
+        reviews = reviews.filter(status=status_filter)
+    from django.db.models import Avg
+    stats = {
+        'total': Review.objects.count(),
+        'approved': Review.objects.filter(status='approved').count(),
+        'pending': Review.objects.filter(status='pending').count(),
+        'rejected': Review.objects.filter(status='rejected').count(),
+        'avg_rating': round(
+            Review.objects.filter(status='approved').aggregate(avg=Avg('rating'))['avg'] or 0, 1
+        ),
+    }
+    return render(request, 'core/admin_reviews.html', {
+        'reviews': reviews,
+        'stats': stats,
+        'role_filter': role_filter or '',
+        'status_filter': status_filter or '',
+    })
+
+
+@login_required
+def admin_approve_review(request, pk):
+    """Approve a review (admin/ad_approver)."""
+    if request.user.role not in ('admin', 'ad_approver'):
+        return redirect('dashboard')
+    review = get_object_or_404(Review, pk=pk)
+    review.status = 'approved'
+    review.save()
+    messages.success(request, 'Review approved.')
+    return redirect('admin_reviews')
+
+
+@login_required
+def admin_reject_review(request, pk):
+    """Reject a review (admin/ad_approver)."""
+    if request.user.role not in ('admin', 'ad_approver'):
+        return redirect('dashboard')
+    review = get_object_or_404(Review, pk=pk)
+    review.status = 'rejected'
+    review.save()
+    messages.success(request, 'Review rejected.')
+    return redirect('admin_reviews')
+
+
+@login_required
+def admin_delete_review(request, pk):
+    """Delete a review (admin/ad_approver)."""
+    if request.user.role not in ('admin', 'ad_approver'):
+        return redirect('dashboard')
+    review = get_object_or_404(Review, pk=pk)
+    if request.method == 'POST':
+        review.delete()
+        messages.success(request, 'Review deleted.')
+        return redirect('admin_reviews')
+    return render(request, 'core/review_confirm_delete.html', {'review': review, 'admin': True})

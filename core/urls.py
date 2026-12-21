@@ -39,4 +39,14 @@ path('ads/pending/', views.pending_ads, name='pending_ads'),
 path('products/pending/', views.pending_products, name='pending_products'),
     path('products/<int:pk>/approve/', views.approve_product, name='approve_product'),
     path('products/<int:pk>/reject/', views.reject_product, name='reject_product'),
+
+    # Reviews & Feedback
+    path('reviews/', views.review_list, name='review_list'),
+    path('reviews/submit/', views.review_submit, name='review_submit'),
+    path('reviews/<int:pk>/edit/', views.review_edit, name='review_edit'),
+    path('reviews/<int:pk>/delete/', views.review_delete, name='review_delete'),
+    path('reviews/admin/', views.admin_reviews, name='admin_reviews'),
+    path('reviews/<int:pk>/approve/', views.admin_approve_review, name='admin_approve_review'),
+    path('reviews/<int:pk>/reject/', views.admin_reject_review, name='admin_reject_review'),
+    path('reviews/<int:pk>/admin-delete/', views.admin_delete_review, name='admin_delete_review'),
 ]

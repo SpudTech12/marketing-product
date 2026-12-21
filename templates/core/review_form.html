@@ -1,0 +1,41 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+  {% if existing or review %}
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+      <h1 class="text-2xl font-bold text-gray-900 mb-2">Edit Your Review</h1>
+      <p class="text-gray-600 mb-4">You already submitted a review. Update your rating and comment below.</p>
+      <a href="{% url 'review_list' %}" class="text-sm text-indigo-600 hover:text-indigo-700 mb-4 inline-block">← Back to reviews</a>
+    </div>
+  {% else %}
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+      <h1 class="text-2xl font-bold text-gray-900 mb-2">Submit a Review</h1>
+      <p class="text-gray-600 mb-4">Share your experience with Marketing System. Your review will appear once approved.</p>
+    </div>
+  {% endif %}
+
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+    <form method="post" class="space-y-5">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.rating.label }}</label>
+        <div class="flex items-center gap-1">
+          {{ form.rating }}
+        </div>
+        {% if form.rating.errors %}<p class="text-red-600 text-sm mt-1">{{ form.rating.errors }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.comment.label }}</label>
+        {{ form.comment }}
+        {% if form.comment.errors %}<p class="text-red-600 text-sm mt-1">{{ form.comment.errors }}</p>{% endif %}
+      </div>
+      <div class="flex justify-end gap-3 pt-4 border-t">
+        <a href="{% url 'review_list' %}" class="px-6 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</a>
+        <button type="submit" class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium">
+          {% if existing or review %}Update Review{% else %}Submit Review{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,6 +1,7 @@
 # Database models for users, products, campaigns, ads, performance, and leads
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+from django.core.validators import MaxValueValidator, MinValueValidator
 
 
 # Custom user model with role-based access control
@@ -144,3 +145,29 @@ class Lead(models.Model):
     def __str__(self):
         """Handle __str__ operation."""
         return f"{self.name} - {self.product}"
+
+
+class Review(models.Model):
+    """User reviews and feedback for the marketing system."""
+    STATUS_CHOICES = (
+        ('pending', 'Pending Review'),
+        ('approved', 'Approved'),
+        ('rejected', 'Rejected'),
+    )
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reviews')
+    rating = models.PositiveIntegerField(
+        default=5,
+        validators=[MinValueValidator(1), MaxValueValidator(5)],
+        help_text='Rating from 1 to 5 stars.'
+    )
+    comment = models.TextField(help_text='Share your opinion, experience, complaint or suggestion.')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        unique_together = ('user',)
+
+    def __str__(self):
+        return f"Review by {self.user.username} - {self.get_status_display()}"

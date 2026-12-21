@@ -6,7 +6,11 @@
 <div class="bg-white p-4 rounded shadow">Products: {{ total_products }}</div>
 <div class="bg-white p-4 rounded shadow">Campaigns: {{ total_campaigns }}</div>
 <div class="bg-white p-4 rounded shadow">Leads: {{ total_leads }}</div>
+<div class="bg-white p-4 rounded shadow">Reviews: {{ total_reviews }}</div>
+<div class="bg-white p-4 rounded shadow">Pending: {{ pending_reviews }}</div>
+<div class="bg-white p-4 rounded shadow">Avg Rating: {{ avg_rating }}/5</div>
 </div>
 <a href="{% url 'admin_users' %}" class="mt-4 inline-block text-blue-500">Manage Users</a>
-{% if user.role in 'admin,ad_approver' %}<a href="{% url 'pending_products' %}" class="mt-4 ml-4 inline-block text-blue-500">Pending Products</a>{% endif %}
+{% if user.role == 'admin' or user.role == 'ad_approver' %}<a href="{% url 'pending_products' %}" class="mt-4 ml-4 inline-block text-blue-500">Pending Products</a>{% endif %}
+<a href="{% url 'admin_reviews' %}" class="mt-4 ml-4 inline-block text-blue-500">Manage Reviews</a>
 {% endblock %}

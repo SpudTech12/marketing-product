@@ -3,7 +3,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.core.exceptions import ValidationError
 from PIL import Image
-from .models import User, Product, Campaign, Ad, Lead
+from .models import User, Product, Campaign, Ad, Lead, Review
 
 
 def validate_image_file(value):
@@ -136,3 +136,27 @@ class LeadForm(forms.ModelForm):
             'phone': forms.TextInput(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'}),
             'email': forms.EmailInput(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'}),
         }
+
+
+# Review submission form
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ('rating', 'comment')
+        widgets = {
+            'rating': forms.Select(
+                choices=[(i, f'{i} Star{"s" if i > 1 else ""}') for i in range(1, 6)],
+                attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'}
+            ),
+            'comment': forms.Textarea(attrs={'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500', 'rows': 4, 'placeholder': 'Share your opinion, experience, complaint or suggestion...'}),
+        }
+
+    def clean_comment(self):
+        comment = self.cleaned_data.get('comment', '').strip()
+        if not comment:
+            raise ValidationError('Please write a comment before submitting.')
+        if len(comment) < 10:
+            raise ValidationError('Comment must be at least 10 characters long.')
+        if len(comment) > 2000:
+            raise ValidationError('Comment must not exceed 2000 characters.')
+        return comment

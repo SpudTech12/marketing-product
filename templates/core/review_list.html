@@ -1,0 +1,106 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="max-w-5xl mx-auto">
+  <!-- Header stats -->
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">Reviews &amp; Feedback</h1>
+        <p class="text-gray-600 mt-1">See what others are saying about Marketing System.</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="text-right">
+          <div class="text-3xl font-bold text-indigo-600">{{ avg_rating|default:0 }}</div>
+          <div class="text-sm text-gray-500">average rating</div>
+        </div>
+        <div class="flex items-center gap-1">
+          {% for i in "12345" %}
+            {% if forloop.counter <= avg_rating|default:0 %}
+              <span class="text-yellow-400 text-xl">★</span>
+            {% else %}
+              <span class="text-gray-300 text-xl">☆</span>
+            {% endif %}
+          {% endfor %}
+        </div>
+        <div class="ml-2 text-sm text-gray-500">{{ total_reviews }} review{{ total_reviews|pluralize }}</div>
+      </div>
+    </div>
+
+    <!-- Submit / Edit section -->
+    {% if request.user.is_authenticated %}
+      <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-6 mb-8">
+        <h2 class="text-lg font-bold text-indigo-900 mb-2">
+          {% if user_review %}Update your review{% else %}Submit your review{% endif %}
+        </h2>
+        <p class="text-indigo-700 mb-4">
+          {% if user_review %}
+            You already submitted a review on {{ user_review.created_at|date:"M d, Y" }}. Edit it below.
+          {% else %}
+            Rate the system from 1 to 5 stars and share your experience.
+          {% endif %}
+        </p>
+        <a href="{% url 'review_submit' %}" class="inline-flex items-center px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition">
+          {% if user_review %}Edit Review{% else %}Submit Review{% endif %}
+          <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+          </svg>
+        </a>
+      </div>
+    {% else %}
+      <div class="bg-gray-50 border border-gray-200 rounded-xl p-6 mb-8">
+        <h2 class="text-lg font-bold text-gray-900 mb-2">Join the conversation</h2>
+        <p class="text-gray-600 mb-4">Log in to submit your own review and rating.</p>
+        <div class="flex gap-2">
+          <a href="{% url 'login' %}" class="flex-1 inline-flex items-center justify-center px-6 py-3 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition font-medium">Login</a>
+          <a href="{% url 'register' %}" class="flex-1 inline-flex items-center justify-center px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition">Register</a>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Approved reviews -->
+    <div class="mb-8">
+      <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+        </svg>
+        Customer Reviews
+      </h2>
+      {% if reviews %}
+        <div class="space-y-4">
+          {% for review in reviews %}
+          <article class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition-shadow">
+            <div class="flex flex-col md:flex-row md:items-start justify-between gap-3 mb-3">
+              <div>
+                <p class="text-sm font-semibold text-gray-900">{{ review.user.get_full_name|default:review.user.username }}</p>
+                <p class="text-xs text-gray-500">{{ review.user.get_role_display }} · {{ review.created_at|date:"M d, Y" }}</p>
+              </div>
+              <div class="text-right">
+                <div class="flex items-center gap-1 justify-end">
+                  {% for i in "12345" %}
+                    {% if forloop.counter <= review.rating %}
+                      <span class="text-yellow-400 text-lg">★</span>
+                    {% else %}
+                      <span class="text-gray-300 text-lg">☆</span>
+                    {% endif %}
+                  {% endfor %}
+                  <span class="ml-1 text-xs text-gray-400">{{ review.rating }}/5</span>
+                </div>
+              </div>
+            </div>
+            <p class="text-gray-700 leading-relaxed whitespace-pre-line">{{ review.comment }}</p>
+          </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-16 text-gray-500">
+          <p>No reviews yet. Be the first to share your feedback!</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+  .whitespace-pre-line { white-space: pre-line; }
+</style>
+{% endblock %}

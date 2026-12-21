@@ -1,0 +1,124 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="max-w-5xl mx-auto">
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+    <h1 class="text-2xl font-bold text-gray-900 mb-2">Manage Reviews</h1>
+    <p class="text-gray-600 mb-4">Review, approve, reject, or delete submitted feedback.</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white p-4 rounded shadow border border-gray-100">
+      <div class="text-xs text-gray-500 uppercase font-bold">Total</div>
+      <div class="text-2xl font-bold text-gray-900">{{ stats.total }}</div>
+    </div>
+    <div class="bg-white p-4 rounded shadow border border-gray-100">
+      <div class="text-xs text-green-500 uppercase font-bold">Approved</div>
+      <div class="text-2xl font-bold text-green-700">{{ stats.approved }}</div>
+    </div>
+    <div class="bg-white p-4 rounded shadow border border-gray-100">
+      <div class="text-xs text-amber-500 uppercase font-bold">Pending</div>
+      <div class="text-2xl font-bold text-amber-700">{{ stats.pending }}</div>
+    </div>
+    <div class="bg-white p-4 rounded shadow border border-gray-100">
+      <div class="text-xs text-red-500 uppercase font-bold">Avg Rating</div>
+      <div class="text-2xl font-bold text-indigo-700">{{ stats.avg_rating }}/5</div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <form method="get" class="bg-white p-4 rounded shadow border border-gray-100 mb-6 flex flex-col sm:flex-row gap-3 items-end">
+    <label class="text-sm font-medium text-gray-700">Filter by role:</label>
+    <select name="role" class="border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500">
+      <option value="" {% if not role_filter %}selected{% endif %}>All roles</option>
+      <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admin</option>
+      <option value="advertiser" {% if role_filter == 'advertiser' %}selected{% endif %}>Business Owner</option>
+      <option value="customer" {% if role_filter == 'customer' %}selected{% endif %}>Customer</option>
+    </select>
+    <label class="text-sm font-medium text-gray-700">Filter by status:</label>
+    <select name="status" class="border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500">
+      <option value="" {% if not status_filter %}selected{% endif %}>All statuses</option>
+      <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+      <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>Approved</option>
+      <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+    </select>
+    <button class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 transition">Filter</button>
+    <a href="{% url 'admin_reviews' %}" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded transition">Reset</a>
+  </form>
+
+  <!-- Reviews table -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    <table class="w-full text-left">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="p-4 text-sm font-semibold text-gray-700">Reviewer</th>
+          <th class="p-4 text-sm font-semibold text-gray-700">Role</th>
+          <th class="p-4 text-sm font-semibold text-gray-700">Rating</th>
+          <th class="p-4 text-sm font-semibold text-gray-700">Comment</th>
+          <th class="p-4 text-sm font-semibold text-gray-700">Status</th>
+          <th class="p-4 text-sm font-semibold text-gray-700">Date</th>
+          <th class="p-4 text-sm font-semibold text-gray-700 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% if reviews %}
+          {% for review in reviews %}
+          <tr class="hover:bg-gray-50 transition-colors">
+            <td class="p-4">
+              <div class="font-medium text-gray-900">{{ review.user.get_full_name|default:review.user.username }}</div>
+              <div class="text-xs text-gray-500">{{ review.user.email }}</div>
+            </td>
+            <td class="p-4 text-sm text-gray-700">{{ review.user.get_role_display }}</td>
+            <td class="p-4">
+              <div class="flex items-center gap-1">
+                {% for i in "12345" %}
+                  {% if forloop.counter <= review.rating %}
+                    <span class="text-yellow-400">★</span>
+                  {% else %}
+                    <span class="text-gray-300">☆</span>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </td>
+            <td class="p-4 text-sm text-gray-700 whitespace-pre-line">{{ review.comment }}</td>
+            <td class="p-4">
+              <span class="inline-flex px-2 py-1 rounded-full text-xs font-semibold
+                {% if review.status == 'approved' %}bg-green-100 text-green-700
+                {% elif review.status == 'pending' %}bg-amber-100 text-amber-700
+                {% else %}bg-red-100 text-red-700{% endif %}">
+                {{ review.get_status_display }}
+              </span>
+            </td>
+            <td class="p-4 text-sm text-gray-500">{{ review.created_at|date:"M d, Y" }}</td>
+            <td class="p-4 text-right">
+              {% if review.status == 'pending' %}
+                <a href="{% url 'admin_approve_review' review.pk %}" class="text-sm text-green-600 hover:text-green-700 font-medium">Approve</a>
+                |
+                <a href="{% url 'admin_reject_review' review.pk %}" class="text-sm text-red-600 hover:text-red-700 font-medium">Reject</a>
+              {% else %}
+                <span class="text-xs text-gray-400">{{ review.get_status_display }}</span>
+              {% endif %}
+              <br>
+              {% if admin or request.user.role == 'admin' or request.user.role == 'ad_approver' %}
+                <form method="post" action="{% url 'admin_delete_review' review.pk %}" class="inline" onsubmit="return confirm('Delete this review?')">
+                  {% csrf_token %}
+                  <button type="submit" class="text-sm text-red-600 hover:text-red-700 font-medium">Delete</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td class="p-8 text-center text-gray-500" colspan="7">No reviews found.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  .whitespace-pre-line { white-space: pre-line; }
+</style>
+{% endblock %}

@@ -24,4 +24,62 @@ new Chart(ctx, {
   }
 });
 </script>
+
+<!-- Reviews section -->
+<div class="mt-8 max-w-4xl mx-auto">
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-bold text-gray-900">Reviews &amp; Feedback</h2>
+      <a href="{% url 'review_list' %}" class="text-sm text-indigo-600 hover:text-indigo-700 font-medium">View all reviews →</a>
+    </div>
+    {% if user_review %}
+      <div class="bg-amber-50 border border-amber-100 rounded-lg p-4 mb-4">
+        <p class="text-sm text-amber-800 mb-2">Your review ({{ user_review.get_status_display }}):</p>
+        <div class="flex items-center gap-1 mb-1">
+          {% for i in "12345" %}
+            {% if forloop.counter <= user_review.rating %}
+              <span class="text-yellow-400">★</span>
+            {% else %}
+              <span class="text-gray-300">☆</span>
+            {% endif %}
+          {% endfor %}
+        </div>
+        <p class="text-sm text-gray-700 whitespace-pre-line">{{ user_review.comment }}</p>
+        <p class="text-xs text-amber-600 mt-2">Submitted {{ user_review.created_at|date:"M d, Y" }}.</p>
+        <a href="{% url 'review_edit' user_review.pk %}" class="text-sm text-indigo-600 hover:text-indigo-700 font-medium">Edit your review</a>
+      </div>
+    {% else %}
+      <p class="text-gray-600 mb-4">Share your experience with Marketing System.</p>
+      <a href="{% url 'review_submit' %}" class="inline-flex items-center px-5 py-2.5 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition">Submit a Review</a>
+    {% endif %}
+    {% if approved_reviews %}
+      <div class="mt-6">
+        <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wider mb-3">Recent reviews</h3>
+        <div class="space-y-3">
+          {% for review in approved_reviews %}
+          <div class="flex items-start gap-3">
+            <div class="text-xs text-gray-500">{{ review.created_at|date:"M d, Y" }}</div>
+            <div class="flex-1">
+              <div class="flex items-center gap-1 mb-1">
+                {% for ii in "12345" %}
+                  {% if forloop.counter <= review.rating %}
+                    <span class="text-yellow-400 text-xs">★</span>
+                  {% else %}
+                    <span class="text-gray-300 text-xs">☆</span>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              <p class="text-sm text-gray-700 whitespace-pre-line">{{ review.comment }}</p>
+              <p class="text-xs text-gray-500 mt-1">By {{ review.user.get_full_name|default:review.user.username }} ({{ review.user.get_role_display }})</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+<style>
+  .whitespace-pre-line { white-space: pre-line; }
+</style>
 {% endblock %}
