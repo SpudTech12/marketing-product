@@ -21,6 +21,11 @@ def how_it_works(request):
     return render(request, 'core/how_it_works.html')
 
 
+def our_story(request):
+    """Display the Our Story page explaining the company's mission and values."""
+    return render(request, 'core/our_story.html')
+
+
 def register(request):
     """Handle register operation."""
     if request.method == 'POST':

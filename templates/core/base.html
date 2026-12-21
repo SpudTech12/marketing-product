@@ -51,6 +51,7 @@
   <a href="/" class="text-xl font-bold text-indigo-600">Marketing System</a>
   <div class="space-x-4">
     <a href="{% url 'how_it_works' %}" class="text-gray-700 hover:text-indigo-600">How It Works</a>
+    <a href="{% url 'our_story' %}" class="text-gray-700 hover:text-indigo-600">Our Story</a>
     <a href="{% url 'review_list' %}" class="text-gray-700 hover:text-indigo-600">Reviews &amp; Feedback</a>
     {% if user.is_authenticated %}
       <a href="{% url 'dashboard' %}" class="text-gray-700 hover:text-indigo-600">Dashboard</a>
