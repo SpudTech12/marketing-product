@@ -2,13 +2,17 @@
 import os
 from pathlib import Path
 
+import dj_database_url
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-marketing-automation-change-in-production'
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-marketing-automation-change-in-production')
 
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'False').lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['marketing-product.onrender.com', 'localhost', '127.0.0.1']
+
+CSRF_TRUSTED_ORIGINS = ['https://marketing-product.onrender.com']
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -51,14 +55,11 @@ TEMPLATES = [
 WSGI_APPLICATION = 'marketing_automation.wsgi.application'
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'marketing_db',
-        'USER': 'postgres',
-        'PASSWORD': '123456',
-        'HOST': 'localhost',
-        'PORT': '5432',
-    }
+    'default': dj_database_url.config(
+        default=os.environ.get('DATABASE_URL', 'postgres://postgres:123456@localhost:5432/marketing_db'),
+        conn_max_age=600,
+        ssl_require=os.environ.get('DATABASE_URL') is not None,
+    )
 }
 
 AUTH_PASSWORD_VALIDATORS = [
