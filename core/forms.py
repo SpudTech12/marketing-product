@@ -69,8 +69,12 @@ ADMIN_ROLE_CHOICES = (
 )
 
 
-# Registration form (always creates a customer; admins create elevated roles separately)
+# Registration form with selectable customer/advertiser role (no admin self-registration)
 class RegisterForm(UserCreationForm):
+    role = forms.ChoiceField(choices=[
+        ('customer', 'Customer'),
+        ('advertiser', 'Advertiser/Business Owner'),
+    ], initial='customer')
     name = forms.CharField(max_length=150)
     email = forms.EmailField()
     phone = forms.CharField(max_length=20, required=False)
@@ -86,7 +90,7 @@ class RegisterForm(UserCreationForm):
 
     class Meta:
         model = User
-        fields = ('username', 'name', 'email', 'phone', 'password1', 'password2')
+        fields = ('username', 'name', 'email', 'phone', 'role', 'password1', 'password2')
 
 
 # Administrator-only account creation (allows choosing admin/advertiser/customer)
