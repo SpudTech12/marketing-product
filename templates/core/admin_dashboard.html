@@ -1,6 +1,11 @@
 {% extends "core/base.html" %}
 {% block content %}
 <h1 class="text-2xl font-bold mb-4">Admin Dashboard</h1>
+<div class="flex flex-wrap gap-3 mb-6">
+  <a href="{% url 'product_create' %}" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 text-sm font-medium">+ Add Product</a>
+  <a href="{% url 'campaign_create' %}" class="bg-white text-gray-800 border border-gray-300 px-4 py-2 rounded-lg hover:bg-gray-50 text-sm font-medium">Create Campaign</a>
+  <a href="{% url 'product_list' %}" class="bg-white text-gray-800 border border-gray-300 px-4 py-2 rounded-lg hover:bg-gray-50 text-sm font-medium">Browse Products</a>
+</div>
 <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
 <div class="bg-white p-4 rounded shadow">Users: {{ total_users }}</div>
 <div class="bg-white p-4 rounded shadow">Products: {{ total_products }}</div>

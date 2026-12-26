@@ -156,7 +156,7 @@ def product_detail(request, pk):
 @login_required
 def product_create(request):
     """Handle product_create operation."""
-    if request.user.role != 'advertiser':
+    if request.user.role not in ('advertiser', 'admin'):
         return redirect('dashboard')
     if request.method == 'POST':
         form = ProductForm(request.POST, request.FILES)
