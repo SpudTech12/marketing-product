@@ -44,12 +44,39 @@ def validate_image_file(value):
         raise ValidationError('Invalid or corrupted image file.')
 
 
+def validate_strong_password(password):
+    """Enforce a strong password policy during registration."""
+    import re
+    if len(password) < 12:
+        raise ValidationError('Password must be at least 12 characters long.')
+    if not re.search(r'[A-Z]', password):
+        raise ValidationError('Password must include an uppercase letter.')
+    if not re.search(r'[a-z]', password):
+        raise ValidationError('Password must include a lowercase letter.')
+    if not re.search(r'[0-9]', password):
+        raise ValidationError('Password must include a number.')
+    if not re.search(r'[^A-Za-z0-9]', password):
+        raise ValidationError('Password must include a symbol.')
+    common = ['password', '123456', 'qwerty', 'admin', 'letmein']
+    if any(word in password.lower() for word in common):
+        raise ValidationError('Password contains a common, easily guessed word.')
+
+
 # Registration form with role selection
 class RegisterForm(UserCreationForm):
     role = forms.ChoiceField(choices=User.ROLE_CHOICES)
     name = forms.CharField(max_length=150)
     email = forms.EmailField()
     phone = forms.CharField(max_length=20, required=False)
+    password1 = forms.CharField(
+        widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}),
+        validators=[validate_strong_password],
+        help_text='At least 12 characters, with uppercase, lowercase, a number, and a symbol.',
+    )
+    password2 = forms.CharField(
+        widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}),
+        help_text='Re-enter your password.',
+    )
 
     class Meta:
         model = User
