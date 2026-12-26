@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="max-w-md mx-auto">
+  <h1 class="text-2xl font-bold mb-1">Edit Role</h1>
+  <p class="text-sm text-gray-500 mb-6">Changing the role of <strong>{{ user.username }}</strong> ({{ user.get_role_display }}).</p>
+  <form method="post" class="bg-white p-6 rounded-xl shadow space-y-4">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-3 rounded-lg hover:bg-indigo-700">Update Role</button>
+  </form>
+  <a href="{% url 'admin_users' %}" class="inline-block mt-4 text-indigo-600 text-sm">Back to user management</a>
+</div>
+{% endblock %}

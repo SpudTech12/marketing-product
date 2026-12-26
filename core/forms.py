@@ -62,9 +62,36 @@ def validate_strong_password(password):
         raise ValidationError('Password contains a common, easily guessed word.')
 
 
-# Registration form with role selection
+ADMIN_ROLE_CHOICES = (
+    ('customer', 'Customer'),
+    ('advertiser', 'Advertiser/Business Owner'),
+    ('admin', 'Administrator'),
+)
+
+
+# Registration form (always creates a customer; admins create elevated roles separately)
 class RegisterForm(UserCreationForm):
-    role = forms.ChoiceField(choices=User.ROLE_CHOICES)
+    name = forms.CharField(max_length=150)
+    email = forms.EmailField()
+    phone = forms.CharField(max_length=20, required=False)
+    password1 = forms.CharField(
+        widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}),
+        validators=[validate_strong_password],
+        help_text='At least 12 characters, with uppercase, lowercase, a number, and a symbol.',
+    )
+    password2 = forms.CharField(
+        widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}),
+        help_text='Re-enter your password.',
+    )
+
+    class Meta:
+        model = User
+        fields = ('username', 'name', 'email', 'phone', 'password1', 'password2')
+
+
+# Administrator-only account creation (allows choosing admin/advertiser/customer)
+class AdminCreateForm(UserCreationForm):
+    role = forms.ChoiceField(choices=ADMIN_ROLE_CHOICES)
     name = forms.CharField(max_length=150)
     email = forms.EmailField()
     phone = forms.CharField(max_length=20, required=False)
@@ -81,6 +108,11 @@ class RegisterForm(UserCreationForm):
     class Meta:
         model = User
         fields = ('username', 'name', 'email', 'phone', 'role', 'password1', 'password2')
+
+
+# Administrator-only role change
+class AdminRoleForm(forms.Form):
+    role = forms.ChoiceField(choices=ADMIN_ROLE_CHOICES)
 
 
 # Profile update form

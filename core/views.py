@@ -2,12 +2,24 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.contrib import messages
-from django.db.models import Sum, Count, Avg
+from django.db.models import Sum, Count, Avg, Q
 from django.utils import timezone
 from datetime import timedelta
 from .models import User, Product, Campaign, Ad, AdPerformance, Lead, Review
-from .forms import RegisterForm, ProfileForm, ProductForm, CampaignForm, AdForm, LeadForm, ReviewForm
+from .forms import (RegisterForm, ProfileForm, ProductForm, CampaignForm, AdForm,
+                    LeadForm, ReviewForm, AdminCreateForm, AdminRoleForm)
+
+
+def admin_required(view):
+    """Allow access only to authenticated administrators (server-side check)."""
+    @login_required
+    def wrapper(request, *args, **kwargs):
+        if request.user.role != 'admin':
+            raise PermissionDenied('You do not have permission to perform this action.')
+        return view(request, *args, **kwargs)
+    return wrapper
 
 
 def home(request):
@@ -46,8 +58,11 @@ def login_view(request):
         password = request.POST.get('password')
         user = authenticate(request, username=username, password=password)
         if user:
-            login(request, user)
-            return redirect('dashboard')
+            if not user.is_active:
+                messages.error(request, 'This account has been deactivated. Contact an administrator.')
+            else:
+                login(request, user)
+                return redirect('dashboard')
         messages.error(request, 'Invalid credentials')
     return render(request, 'core/login.html')
 
@@ -307,13 +322,98 @@ def express_interest(request, product_pk):
 
 
 # Admin
-@login_required
+@admin_required
 def admin_users(request):
-    """Handle admin_users operation."""
-    if request.user.role != 'admin':
-        return redirect('dashboard')
+    """List/manage users with search and filtering (administrators only)."""
     users = User.objects.all()
-    return render(request, 'core/admin_users.html', {'users': users})
+    q = request.GET.get('q', '').strip()
+    role_filter = request.GET.get('role', '')
+    status_filter = request.GET.get('status', '')
+
+    if q:
+        users = users.filter(Q(username__icontains=q) | Q(email__icontains=q) | Q(name__icontains=q))
+    if role_filter:
+        users = users.filter(role=role_filter)
+    if status_filter == 'active':
+        users = users.filter(is_active=True)
+    elif status_filter == 'inactive':
+        users = users.filter(is_active=False)
+
+    return render(request, 'core/admin_users.html', {
+        'users': users,
+        'q': q,
+        'role_filter': role_filter,
+        'status_filter': status_filter,
+        'role_choices': User.ROLE_CHOICES,
+    })
+
+
+@admin_required
+def admin_create_user(request):
+    """Create a new account (optionally as Administrator) - administrators only."""
+    if request.method == 'POST':
+        form = AdminCreateForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'User created successfully.')
+            return redirect('admin_users')
+    else:
+        form = AdminCreateForm()
+    return render(request, 'core/admin_create_user.html', {'form': form})
+
+
+@admin_required
+def admin_edit_role(request, pk):
+    """Change a user's role - administrators only."""
+    user = get_object_or_404(User, pk=pk)
+    if request.method == 'POST':
+        form = AdminRoleForm(request.POST)
+        if form.is_valid():
+            new_role = form.cleaned_data['role']
+            # Protect the last active administrator from being demoted/removed of admin role
+            if user.role == 'admin' and new_role != 'admin':
+                admins = User.objects.filter(role='admin', is_active=True).exclude(pk=request.user.pk)
+                if User.objects.filter(role='admin', is_active=True).count() <= 1:
+                    messages.error(request, 'At least one active administrator must remain.')
+                    return redirect('admin_users')
+            user.role = new_role
+            user.save()
+            messages.success(request, f'Role updated for {user.username}.')
+            return redirect('admin_users')
+    else:
+        form = AdminRoleForm(initial={'role': user.role})
+    return render(request, 'core/admin_edit_role.html', {'form': form, 'user': user})
+
+
+@admin_required
+def admin_toggle_active(request, pk):
+    """Activate or deactivate a user account - administrators only."""
+    user = get_object_or_404(User, pk=pk)
+    if request.method == 'POST':
+        if user.pk == request.user.pk:
+            messages.error(request, 'You cannot deactivate your own account.')
+            return redirect('admin_users')
+        user.is_active = not user.is_active
+        user.save()
+        state = 'activated' if user.is_active else 'deactivated'
+        messages.success(request, f'User {user.username} {state}.')
+        return redirect('admin_users')
+    return redirect('admin_users')
+
+
+@admin_required
+def admin_delete_user(request, pk):
+    """Delete a user account after confirmation - administrators only."""
+    user = get_object_or_404(User, pk=pk)
+    if user.pk == request.user.pk:
+        messages.error(request, 'You cannot delete your own account.')
+        return redirect('admin_users')
+    if request.method == 'POST':
+        username = user.username
+        user.delete()
+        messages.success(request, f'User {username} deleted.')
+        return redirect('admin_users')
+    return render(request, 'core/admin_delete_user.html', {'user': user})
 
 
 def track_click(request, ad_pk):

@@ -34,6 +34,10 @@ urlpatterns = [
     path('leads/<int:pk>/status/', views.lead_update_status, name='lead_update_status'),
 
     path('users/', views.admin_users, name='admin_users'),
+    path('users/create/', views.admin_create_user, name='admin_create_user'),
+    path('users/<int:pk>/edit-role/', views.admin_edit_role, name='admin_edit_role'),
+    path('users/<int:pk>/toggle-active/', views.admin_toggle_active, name='admin_toggle_active'),
+    path('users/<int:pk>/delete/', views.admin_delete_user, name='admin_delete_user'),
 path('ads/pending/', views.pending_ads, name='pending_ads'),
     path('ads/<int:pk>/approve/', views.approve_ad, name='approve_ad'),
     path('ads/<int:pk>/reject/', views.reject_ad, name='reject_ad'),

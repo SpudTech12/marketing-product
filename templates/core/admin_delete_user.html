@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="max-w-md mx-auto">
+  <h1 class="text-2xl font-bold mb-1 text-red-600">Delete User</h1>
+  <p class="text-sm text-gray-500 mb-6">Are you sure you want to permanently delete <strong>{{ user.username }}</strong> ({{ user.email }})? This action cannot be undone.</p>
+  <form method="post" class="bg-white p-6 rounded-xl shadow space-y-4">
+    {% csrf_token %}
+    <button type="submit" class="w-full bg-red-600 text-white font-semibold py-3 rounded-lg hover:bg-red-700">Yes, Delete User</button>
+    <a href="{% url 'admin_users' %}" class="block w-full text-center bg-gray-200 text-gray-800 font-semibold py-3 rounded-lg hover:bg-gray-300">Cancel</a>
+  </form>
+</div>
+{% endblock %}
