@@ -51,9 +51,9 @@
         <div class="flex flex-col md:flex-row gap-6">
           {% if ad.media %}
             <div class="relative w-full md:w-48 flex-shrink-0 aspect-video bg-gray-50 rounded-lg overflow-hidden">
-              <img src="{{ ad.media.url }}" alt="Ad #{{ ad.id }}" 
-                   class="ad-image w-full h-full object-contain p-2"
-                   loading="lazy">
+<img src="{{ ad.media.url }}" alt="Ad #{{ ad.id }}" 
+                    class="ad-image w-full h-full object-cover p-2"
+                    loading="lazy" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27400%27 height=%27225%27 viewBox=%270 0 400 225%27%3E%3Crect fill=%27%23e5e7eb%27 width=%27400%27 height=%27225%27/%3E%3Ctext x=%2750%25%27 y=%2750%25%27 dominant-baseline=%27middle%27 text-anchor=%27middle%27 fill=%27%239ca3af%27 font-size=%2718%27 font-family=%27sans-serif%27%3ENo Image%3C/text%3E%3C/svg%3E';">
             </div>
           {% else %}
             <div class="relative w-full md:w-48 flex-shrink-0 aspect-video bg-gray-50 rounded-lg flex items-center justify-center">
