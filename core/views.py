@@ -469,7 +469,24 @@ def reject_ad(request, pk):
     return redirect('pending_ads')
 
 @login_required
-def ad_update(request, pk):
+def ad_delete(request, pk):
+    ad = get_object_or_404(Ad, pk=pk)
+    allowed = request.user.role in ('admin', 'ad_approver') or (request.user.role == 'advertiser' and ad.campaign.advertiser == request.user)
+    if not allowed:
+        messages.error(request, 'You do not have permission to delete this advertisement.')
+        return redirect('dashboard')
+    if request.method == 'POST':
+        # Remove associated media from storage (Cloudinary/local) safely
+        if ad.media:
+            try:
+                ad.media.delete(save=False)
+            except Exception:
+                pass
+        campaign_pk = ad.campaign.pk
+        ad.delete()
+        messages.success(request, 'Advertisement deleted successfully.')
+        return redirect('campaign_detail', pk=campaign_pk)
+    return render(request, 'core/ad_confirm_delete.html', {'ad': ad})
     ad = get_object_or_404(Ad, pk=pk)
     if request.user.role not in ('admin', 'ad_approver') and ad.campaign.advertiser != request.user:
         messages.error(request, 'You do not have permission to update this ad.')

@@ -28,7 +28,7 @@ urlpatterns = [
     path('ads/<int:pk>/preview/', views.ad_preview, name='ad_preview'),
     path('ads/<int:pk>/click/', views.track_click, name='track_click'),
     path('ads/<int:ad_pk>/view/', views.track_view, name='track_view'),
-    path('ads/<int:pk>/edit/', views.ad_update, name='ad_update'),
+    path('ads/<int:pk>/delete/', views.ad_delete, name='ad_delete'),
 
     path('leads/', views.lead_list, name='lead_list'),
     path('leads/<int:pk>/status/', views.lead_update_status, name='lead_update_status'),
