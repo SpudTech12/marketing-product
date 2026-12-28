@@ -487,6 +487,10 @@ def ad_delete(request, pk):
         messages.success(request, 'Advertisement deleted successfully.')
         return redirect('campaign_detail', pk=campaign_pk)
     return render(request, 'core/ad_confirm_delete.html', {'ad': ad})
+
+
+@login_required
+def ad_update(request, pk):
     ad = get_object_or_404(Ad, pk=pk)
     if request.user.role not in ('admin', 'ad_approver') and ad.campaign.advertiser != request.user:
         messages.error(request, 'You do not have permission to update this ad.')
