@@ -103,11 +103,13 @@ def dashboard(request):
         daily = performances.values('date').annotate(clicks=Sum('clicks')).order_by('date')[:14]
         top_ads = Ad.objects.filter(campaign__advertiser=user).annotate(
             clicks=Sum('performances__clicks')).order_by('-clicks')[:5]
+        all_ads = Ad.objects.filter(campaign__advertiser=user).select_related('campaign', 'product').order_by('-created_at')
         user_review = Review.objects.filter(user=user).first()
         approved_reviews = Review.objects.filter(status='approved')[:5]
         ctx = {
             'products': products, 'campaigns': campaigns, 'leads': leads,
             'totals': totals, 'daily': list(daily), 'top_ads': top_ads,
+            'all_ads': all_ads,
             'user_review': user_review, 'approved_reviews': approved_reviews,
         }
         return render(request, 'core/advertiser_dashboard.html', ctx)
@@ -229,7 +231,10 @@ def campaign_create(request):
 @login_required
 def campaign_detail(request, pk):
     """Handle campaign_detail operation."""
-    campaign = get_object_or_404(Campaign, pk=pk, advertiser=request.user)
+    if request.user.role in ('admin', 'ad_approver'):
+        campaign = get_object_or_404(Campaign, pk=pk)
+    else:
+        campaign = get_object_or_404(Campaign, pk=pk, advertiser=request.user)
     return render(request, 'core/campaign_detail.html', {'campaign': campaign})
 
 

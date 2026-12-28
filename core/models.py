@@ -109,6 +109,15 @@ class Ad(models.Model):
         """Handle __str__ operation."""
         return f"Ad #{self.id} - {self.campaign.name}"
 
+    def get_media_url(self):
+        """Return the publicly accessible media URL, or None if no media."""
+        if self.media:
+            try:
+                return self.media.url
+            except Exception:
+                return None
+        return None
+
 
 class AdPerformance(models.Model):
     ad = models.ForeignKey(Ad, on_delete=models.CASCADE, related_name='performances')

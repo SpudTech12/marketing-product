@@ -84,6 +84,98 @@ new Chart(ctx, {
     {% endif %}
   </div>
 </div>
+
+<!-- My Advertisements management section -->
+<div class="mt-8 max-w-4xl mx-auto">
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="p-6 border-b flex justify-between items-center">
+      <h2 class="text-xl font-bold text-gray-900">My Advertisements</h2>
+      <a href="{% url 'campaign_create' %}" class="text-sm text-indigo-600 hover:text-indigo-700 font-medium">Create Campaign →</a>
+    </div>
+    {% if all_ads %}
+    <div class="divide-y">
+      {% for ad in all_ads %}
+      <div class="p-6 hover:bg-gray-50 transition-colors">
+        <div class="flex flex-col md:flex-row gap-6 items-start">
+          {% if ad.media %}
+            <div class="relative w-full md:w-40 flex-shrink-0 aspect-video bg-gray-50 rounded-lg overflow-hidden">
+              <img src="{{ ad.get_media_url }}" alt="Ad #{{ ad.id }}" 
+                   class="ad-image w-full h-full object-cover p-2"
+                   loading="lazy" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27400%27 height=%27225%27 viewBox=%270 0 400 225%27%3E%3Crect fill=%27%23e5e7eb%27 width=%27400%27 height=%27225%27/%3E%3Ctext x=%2750%25%27 y=%2750%25%27 dominant-baseline=%27middle%27 text-anchor=%27middle%27 fill=%27%239ca3af%27 font-size=%2718%27 font-family=%27sans-serif%27%3ENo Image%3C/text%3E%3C/svg%3E';">
+            </div>
+          {% else %}
+            <div class="relative w-full md:w-40 flex-shrink-0 aspect-video bg-gray-50 rounded-lg flex items-center justify-center">
+              <svg class="w-12 h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+          {% endif %}
+          
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-1 text-xs font-semibold rounded-full
+                {% if ad.status == 'approved' %}bg-green-100 text-green-800
+                {% elif ad.status == 'pending' %}bg-amber-100 text-amber-800
+                {% else %}bg-red-100 text-red-800{% endif %}">
+                {{ ad.get_status_display }}
+              </span>
+              <span class="text-sm text-gray-500">Campaign: {{ ad.campaign.name }}</span>
+            </div>
+            <p class="text-gray-700 mb-3 line-clamp-2">{{ ad.ad_copy }}</p>
+            <div class="flex items-center gap-4 text-sm text-gray-500">
+              {% if ad.product %}
+                <span class="flex items-center gap-1">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                  </svg>
+                  {{ ad.product.name }}
+                </span>
+              {% endif %}
+              <a href="{% url 'ad_update' ad.pk %}" class="text-indigo-600 hover:text-indigo-700 font-medium flex items-center gap-1">
+                Edit
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                </svg>
+              </a>
+              <a href="{% url 'ad_delete' ad.pk %}" class="text-red-600 hover:text-red-700 font-medium flex items-center gap-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+                Delete
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="p-12 text-center text-gray-500">
+      <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+      </svg>
+      <p class="text-lg font-medium text-gray-900 mb-2">No advertisements yet</p>
+      <p class="mb-4">Create a campaign and add your first advertisement.</p>
+      <a href="{% url 'campaign_create' %}" class="inline-flex items-center px-6 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition">
+        Create Campaign
+        <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('a[href*="/ads/"][href*="/delete/"]').forEach(function(link) {
+  link.addEventListener('click', function(e) {
+    if (!confirm('Are you sure you want to delete this advertisement? This action cannot be undone.')) {
+      e.preventDefault();
+    }
+  });
+});
+</script>
 <style>
   .whitespace-pre-line { white-space: pre-line; }
 </style>
