@@ -166,7 +166,11 @@ def product_create(request):
             p = form.save(commit=False)
             p.advertiser = request.user
             p.status = 'pending_review'
-            p.save()
+            try:
+                p.save()
+            except Exception as e:
+                messages.error(request, 'Image upload failed. Please check your image and try again. If the problem persists, contact support.')
+                return render(request, 'core/product_form.html', {'form': form, 'product': getattr(p, 'pk', None)})
             messages.success(request, 'Product submitted for review. It will be visible once approved.')
             return redirect('product_list')
     else:
@@ -185,7 +189,11 @@ def product_update(request, pk):
             if p.status == 'rejected':
                 p.status = 'pending_review'
                 p.rejection_reason = ''
-            p.save()
+            try:
+                p.save()
+            except Exception:
+                messages.error(request, 'Image upload failed. Please check your image and try again. If the problem persists, contact support.')
+                return render(request, 'core/product_form.html', {'form': form, 'product': product})
             messages.success(request, 'Product updated and submitted for review.')
             return redirect('product_list')
     else:
@@ -283,7 +291,11 @@ def ad_create(request, campaign_pk):
         if form.is_valid():
             ad = form.save(commit=False)
             ad.campaign = campaign
-            ad.save()
+            try:
+                ad.save()
+            except Exception:
+                messages.error(request, 'Image upload failed. Please check your image and try again. If the problem persists, contact support.')
+                return render(request, 'core/ad_form.html', {'form': form, 'campaign': campaign})
             return redirect('campaign_detail', pk=campaign.pk)
     else:
         form = AdForm()
@@ -514,7 +526,11 @@ def ad_update(request, pk):
     if request.method == 'POST':
         form = AdForm(request.POST, request.FILES, instance=ad)
         if form.is_valid():
-            form.save()
+            try:
+                form.save()
+            except Exception:
+                messages.error(request, 'Image upload failed. Please check your image and try again. If the problem persists, contact support.')
+                return render(request, 'core/ad_form.html', {'form': form, 'campaign': ad.campaign})
             messages.success(request, 'Ad updated.')
             return redirect('campaign_detail', pk=ad.campaign.pk)
     else:
