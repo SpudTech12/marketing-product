@@ -196,9 +196,20 @@ def product_update(request, pk):
 @login_required
 def product_delete(request, pk):
     """Handle product_delete operation."""
-    product = get_object_or_404(Product, pk=pk, advertiser=request.user)
+    if request.user.role in ('admin', 'ad_approver'):
+        product = get_object_or_404(Product, pk=pk)
+    else:
+        product = get_object_or_404(Product, pk=pk, advertiser=request.user)
     if request.method == 'POST':
+        # Remove associated image from storage (Cloudinary/local) safely
+        if product.image:
+            try:
+                product.image.delete(save=False)
+            except Exception:
+                pass
+        product_name = product.name
         product.delete()
+        messages.success(request, f'Product "{product_name}" deleted successfully.')
         return redirect('product_list')
     return render(request, 'core/product_confirm_delete.html', {'product': product})
 
